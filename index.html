@@ -1,0 +1,2853 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>আলাপ (Alap) - অনলাইন ডেটিং ও আড্ডা</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Hind Siliguri -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Hind Siliguri"', 'sans-serif'],
+                    },
+                    colors: {
+                        coral: {
+                            50: '#FFF1F4',
+                            100: '#FFE4EA',
+                            200: '#FECDD8',
+                            300: '#FDA4BA',
+                            400: '#FF6B8B',
+                            500: '#FF4B72',
+                            600: '#E63956',
+                            700: '#C9184A',
+                        },
+                        ink: '#1F1A2C',
+                        blush: '#FFF8FA'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html, body, #app {
+            width: 100%;
+            max-width: 100vw;
+            overflow-x: hidden;
+            height: 100dvh;
+            max-height: 100dvh;
+        }
+
+        body {
+            font-family: 'Hind Siliguri', system-ui, -apple-system, sans-serif;
+            background-color: #FFF8FA;
+            color: #1F1A2C;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* 2-Column Mobile Masonry, Responsive Desktop */
+        .masonry-grid {
+            column-count: 2;
+            column-gap: 12px;
+        }
+        @media (min-width: 640px) {
+            .masonry-grid {
+                column-count: 2;
+                column-gap: 16px;
+            }
+        }
+        @media (min-width: 1024px) {
+            .masonry-grid {
+                column-count: 3;
+                column-gap: 18px;
+            }
+        }
+        @media (min-width: 1280px) {
+            .masonry-grid {
+                column-count: 4;
+                column-gap: 18px;
+            }
+        }
+        .masonry-item {
+            break-inside: avoid;
+            -webkit-column-break-inside: avoid;
+            margin-bottom: 14px;
+            display: inline-block;
+            width: 100%;
+        }
+
+        /* Compact Mobile-Safe 8-Column Emoji Grid Picker */
+        .emoji-grid-picker {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 4px;
+            width: 100%;
+            max-width: 100%;
+            padding: 8px;
+            box-sizing: border-box;
+            overflow-x: hidden;
+            flex-shrink: 0;
+        }
+        .emoji-grid-picker.hidden {
+            display: none !important;
+        }
+        .emoji-grid-btn {
+            font-size: 20px;
+            line-height: 1;
+            height: 36px;
+            width: 100%;
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            transition: background-color 0.15s ease, transform 0.12s ease;
+        }
+        .emoji-grid-btn:hover,
+        .emoji-grid-btn:active {
+            background-color: #FFF1F4;
+            transform: scale(1.12);
+        }
+
+        /* Strict Mobile-Safe Chat Input Row */
+        .chat-input-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            max-width: 100%;
+            padding: 8px 10px;
+            box-sizing: border-box;
+            flex-shrink: 0;
+        }
+        .chat-emoji-toggle {
+            flex: 0 0 40px;
+            width: 40px;
+            height: 40px;
+        }
+        .chat-input-field {
+            flex: 1 1 auto;
+            min-width: 0;
+            width: 100%;
+            font-size: 15px;
+        }
+        .chat-send-btn {
+            flex: 0 0 42px;
+            width: 42px;
+            height: 42px;
+        }
+
+        /* Scrollbars */
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #E2D9E0; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #FF6B8B; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Primary Brand Gradient */
+        .bg-alap-grad {
+            background: linear-gradient(135deg, #FF4B72 0%, #FF6B8B 100%);
+        }
+        .bg-alap-grad:hover {
+            background: linear-gradient(135deg, #E63956 0%, #FF4B72 100%);
+        }
+
+        /* Highlighted Glowing Search Bar */
+        .search-glow-wrap {
+            background: linear-gradient(135deg, #FF4B72, #FF6B8B, #A855F7, #FF4B72);
+            background-size: 220% 220%;
+            animation: gradientFlow 5s ease infinite;
+            padding: 2.5px;
+            border-radius: 9999px;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            box-shadow: 0 10px 28px -8px rgba(255, 75, 114, 0.36);
+        }
+        .search-glow-wrap:focus-within {
+            transform: translateY(-1px);
+            box-shadow: 0 14px 34px -6px rgba(255, 75, 114, 0.52), 0 0 0 4px rgba(255, 75, 114, 0.16);
+        }
+        @keyframes gradientFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Matched Search Text Highlight */
+        .search-hl {
+            background: linear-gradient(120deg, #FFE4EA 0%, #FDE68A 100%);
+            color: #9D174D;
+            padding: 0 3px;
+            border-radius: 5px;
+            font-weight: 700;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in { animation: fadeIn 0.24s ease-out forwards; }
+
+        @keyframes heartPop {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.42); }
+            100% { transform: scale(1); }
+        }
+        .animate-heart-pop { animation: heartPop 0.38s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+
+        @keyframes typingBounce {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+            30% { transform: translateY(-5px); opacity: 1; }
+        }
+        .typing-dot {
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            border-radius: 9999px;
+            background-color: #FF4B72;
+            animation: typingBounce 1.25s infinite ease-in-out both;
+        }
+        .typing-dot:nth-child(1) { animation-delay: 0s; }
+        .typing-dot:nth-child(2) { animation-delay: 0.16s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.32s; }
+
+        @keyframes diceSpin {
+            0% { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(180deg) scale(1.18); }
+            100% { transform: rotate(360deg) scale(1); }
+        }
+        .animate-dice { animation: diceSpin 0.45s linear infinite; }
+
+        /* Chat Bubbles */
+        .bubble-me { border-radius: 18px 18px 4px 18px; }
+        .bubble-other { border-radius: 18px 18px 18px 4px; }
+    </style>
+</head>
+<body class="bg-blush text-ink">
+<div id="app" class="flex flex-col h-[100dvh] w-full overflow-hidden">
+
+    <!-- ==================== TOAST NOTIFICATIONS ==================== -->
+    <div id="toastContainer" class="fixed top-4 right-4 z-[95] flex flex-col gap-2 pointer-events-none max-w-xs w-full px-2 sm:px-0"></div>
+
+    <!-- ==================== STICKY TOP HEADER ==================== -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-rose-100/90 px-3.5 md:px-6 py-2.5 flex items-center justify-between shrink-0 shadow-[0_2px_14px_rgba(31,26,44,0.04)]">
+        <!-- Brand (5-tap within 3s opens hidden owner AI Control Panel) -->
+        <div id="brandLogoArea" class="flex items-center gap-2.5 cursor-pointer min-w-0 select-none">
+            <div class="w-9 h-9 md:w-10 md:h-10 rounded-2xl bg-alap-grad flex items-center justify-center text-white text-lg shadow-md shadow-rose-200/80 shrink-0">
+                <i class="fa-solid fa-heart-pulse"></i>
+            </div>
+            <div class="min-w-0">
+                <h1 class="text-lg md:text-xl font-bold leading-none tracking-tight text-ink truncate">আলাপ</h1>
+                <span class="text-[11px] font-medium text-coral-500 hidden sm:inline">অনলাইন ডেটিং ও আড্ডা</span>
+            </div>
+        </div>
+
+        <!-- Desktop Navigation -->
+        <nav class="hidden md:flex items-center gap-1 bg-rose-50/80 p-1.5 rounded-full border border-rose-100">
+            <button onclick="switchTab('discover')" id="nav-desktop-discover" class="nav-btn-desktop px-4 py-1.5 rounded-full text-sm font-semibold transition-all bg-alap-grad text-white shadow-sm flex items-center gap-2">
+                <i class="fa-solid fa-compass"></i><span>খুঁজুন</span>
+            </button>
+            <button onclick="switchTab('openchat')" id="nav-desktop-openchat" class="nav-btn-desktop px-4 py-1.5 rounded-full text-sm font-semibold transition-all text-slate-600 hover:text-coral-600 flex items-center gap-2">
+                <i class="fa-solid fa-earth-asia"></i><span>ওপেন আড্ডা</span>
+            </button>
+            <button onclick="switchTab('chat')" id="nav-desktop-chat" class="nav-btn-desktop px-4 py-1.5 rounded-full text-sm font-semibold transition-all text-slate-600 hover:text-coral-600 flex items-center gap-2 relative">
+                <i class="fa-solid fa-comments"></i><span>চ্যাট</span>
+                <span id="desktopUnreadBadge" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-coral-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+            </button>
+            <button onclick="switchTab('profile')" id="nav-desktop-profile" class="nav-btn-desktop px-4 py-1.5 rounded-full text-sm font-semibold transition-all text-slate-600 hover:text-coral-600 flex items-center gap-2">
+                <i class="fa-solid fa-user"></i><span>প্রোফাইল</span>
+            </button>
+        </nav>
+
+        <!-- Right Status & Avatar -->
+        <div class="flex items-center gap-2 shrink-0">
+            <div id="liveBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold flex items-center gap-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200/80">
+                <span class="relative flex h-2 w-2">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                </span>
+                <span id="liveBadgeText">লাইভ অনলাইন</span>
+            </div>
+            <button onclick="switchTab('profile')" class="w-9 h-9 rounded-full overflow-hidden border-2 border-coral-200 bg-rose-50 shrink-0 hover:scale-105 transition-transform shadow-sm" title="আপনার প্রোফাইল">
+                <div id="headerUserAvatar" class="w-full h-full"></div>
+            </button>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN WORKSPACE ==================== -->
+    <main class="flex-1 flex flex-col min-h-0 min-w-0 w-full max-w-full overflow-hidden relative">
+
+        <!-- ==================== TAB 1: DISCOVER (খুঁজুন) ==================== -->
+        <section id="tab-discover" class="tab-section flex-1 overflow-y-auto px-3 md:px-6 py-4 md:py-5">
+            <div class="max-w-6xl mx-auto space-y-5 pb-6">
+
+                <!-- STANDOUT HERO SEARCH CARD -->
+                <div class="relative bg-white rounded-[28px] p-4 md:p-6 shadow-[0_10px_35px_-12px_rgba(255,75,114,0.16)] border border-rose-100/90 overflow-hidden">
+                    <div class="pointer-events-none absolute -top-12 -right-12 w-40 h-40 rounded-full bg-rose-100/50 blur-2xl"></div>
+                    <div class="pointer-events-none absolute -bottom-12 -left-12 w-40 h-40 rounded-full bg-purple-100/40 blur-2xl"></div>
+
+                    <div class="relative z-10 space-y-3.5">
+                        <!-- Top Row -->
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h2 class="text-lg md:text-2xl font-bold text-ink flex items-center gap-1.5">
+                                    <span>মনের মতো মানুষ খুঁজুন</span>
+                                    <span class="text-coral-500">✨</span>
+                                </h2>
+                                <p class="text-xs md:text-sm text-slate-500">নাম, শহর, শখ বা ইউনিক আইডি (যেমন: ALAP-1005) দিয়ে খুঁজুন</p>
+                            </div>
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span id="discoverResultBadge" class="px-2.5 py-1.5 rounded-full bg-rose-50 text-coral-600 border border-rose-200/70 text-[11px] font-bold shadow-sm">
+                                    ১৬ জন
+                                </span>
+                                <button id="syncUsersBtn" onclick="manualRefreshUsers()" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-coral-600 border border-slate-200/80 text-[11px] font-bold flex items-center gap-1 active:scale-95 transition-all" title="নতুন ইউজার রিফ্রেশ করুন">
+                                    <span id="syncIcon">🔄</span>
+                                    <span>রিফ্রেশ</span>
+                                </button>
+                                <button id="randomMatchBtn" onclick="triggerRandomMatch()" class="px-3 py-1.5 rounded-full bg-gradient-to-r from-violet-500 to-coral-500 hover:from-violet-600 hover:to-coral-600 text-white text-[11px] font-bold shadow-md shadow-violet-200/70 flex items-center gap-1 active:scale-95 transition-all">
+                                    <span id="diceIcon" class="inline-block">🎲</span>
+                                    <span>র‍্যান্ডম ম্যাচ</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Glowing Pill Search Input -->
+                        <div class="search-glow-wrap">
+                            <div class="bg-white rounded-full flex items-center px-2 py-1.5 md:py-2 gap-2">
+                                <button type="button" onclick="document.getElementById('discoverSearchInput').focus()" class="w-9 h-9 md:w-10 md:h-10 rounded-full bg-rose-50 text-coral-500 hover:bg-coral-500 hover:text-white flex items-center justify-center shrink-0 transition-colors">
+                                    <i class="fa-solid fa-magnifying-glass text-sm md:text-base"></i>
+                                </button>
+                                <input
+                                    type="text"
+                                    id="discoverSearchInput"
+                                    autocomplete="off"
+                                    placeholder="নাম, শহর বা আইডি (যেমন: ALAP-1005) খুঁজুন..."
+                                    class="flex-1 bg-transparent text-sm md:text-base text-ink placeholder-slate-400 outline-none min-w-0 pr-2"
+                                />
+                                <button
+                                    type="button"
+                                    id="clearSearchBtn"
+                                    onclick="clearSearchInput()"
+                                    class="hidden w-8 h-8 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-coral-600 flex items-center justify-center shrink-0 transition-colors mr-1"
+                                    title="মুছে ফেলুন"
+                                >
+                                    <i class="fa-solid fa-xmark text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Gender / Online Filter Pills -->
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="setMainFilter('all')" id="mfilter-all" class="main-filter-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-alap-grad text-white shadow-sm transition-all">সবাই</button>
+                            <button onclick="setMainFilter('online')" id="mfilter-online" class="main-filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70 hover:bg-emerald-100 transition-all">অনলাইন 🟢</button>
+                            <button onclick="setMainFilter('নারী')" id="mfilter-নারী" class="main-filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-rose-50 hover:text-coral-600 transition-all">নারী</button>
+                            <button onclick="setMainFilter('পুরুষ')" id="mfilter-পুরুষ" class="main-filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-rose-50 hover:text-coral-600 transition-all">পুরুষ</button>
+                        </div>
+
+                        <!-- Quick-Search Chips -->
+                        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" id="quickSearchChips"></div>
+                    </div>
+                </div>
+
+                <!-- EXACT UNIQUE ID MATCH BANNER -->
+                <div id="exactIdMatchBanner" class="hidden bg-gradient-to-r from-rose-500 via-pink-500 to-purple-500 text-white rounded-2xl px-4 py-3 shadow-md flex items-center justify-between gap-2 animate-fade-in">
+                    <div class="flex items-center gap-2 text-xs md:text-sm font-bold">
+                        <span>🎯</span>
+                        <span id="exactIdMatchText">ইউনিক আইডি ম্যাচ পাওয়া গেছে!</span>
+                    </div>
+                    <button onclick="clearSearchInput()" class="text-xs bg-white/20 hover:bg-white/30 px-3 py-1 rounded-full font-semibold shrink-0">সবাইকে দেখুন</button>
+                </div>
+
+                <!-- ACTIVE NOW STORY STRIP -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between px-1">
+                        <h3 class="text-sm md:text-base font-bold text-ink flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block animate-pulse"></span>
+                            <span>এখনই অনলাইন</span>
+                            <span id="activeNowCount" class="text-xs font-semibold text-slate-400"></span>
+                        </h3>
+                        <span class="text-[11px] text-slate-400">ট্যাপ করে প্রোফাইল দেখুন</span>
+                    </div>
+                    <div id="activeNowStrip" class="flex items-center gap-3 overflow-x-auto no-scrollbar py-1 px-0.5"></div>
+                </div>
+
+                <!-- 2-COLUMN MASONRY PROFILE CARDS GRID -->
+                <div id="discoverCardsGrid" class="masonry-grid"></div>
+
+                <!-- EMPTY SEARCH STATE -->
+                <div id="discoverEmptyState" class="hidden bg-white rounded-3xl border border-rose-100 p-10 text-center shadow-sm">
+                    <div class="w-16 h-16 rounded-full bg-rose-50 text-coral-400 flex items-center justify-center text-2xl mx-auto mb-3">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </div>
+                    <h3 class="text-base font-bold text-ink">কোনো প্রোফাইল পাওয়া যায়নি</h3>
+                    <p class="text-xs text-slate-500 mt-1">সঠিক নাম, শহর বা ইউনিক আইডি (যেমন: ALAP-1005) দিয়ে আবার খুঁজুন অথবা রিফ্রেশ করুন।</p>
+                    <div class="mt-4 flex items-center justify-center gap-2">
+                        <button onclick="manualRefreshUsers()" class="px-4 py-2 rounded-full bg-slate-100 text-ink text-xs font-bold">🔄 রিফ্রেশ</button>
+                        <button onclick="resetAllFilters()" class="px-5 py-2 rounded-full bg-alap-grad text-white text-xs font-bold shadow-sm">সব ফিল্টার রিসেট</button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: OPEN CHAT (ওপেন আড্ডা) ==================== -->
+        <section id="tab-openchat" class="tab-section hidden flex-1 flex flex-col h-full min-h-0 min-w-0 max-w-4xl w-full mx-auto md:my-3 md:rounded-3xl md:border md:border-rose-100 md:shadow-sm bg-white overflow-hidden">
+            <!-- Sub Header -->
+            <div class="px-4 md:px-6 py-3 border-b border-rose-100/80 bg-white flex items-center justify-between gap-2 w-full max-w-full shrink-0">
+                <div class="min-w-0 flex-1">
+                    <h2 class="text-base md:text-lg font-bold text-ink flex items-center gap-2 truncate">
+                        <i class="fa-solid fa-earth-asia text-coral-500 shrink-0"></i>
+                        <span class="truncate">ওপেন আড্ডা</span>
+                    </h2>
+                    <p class="text-xs text-slate-500 truncate">সবার সাথে উন্মুক্ত আড্ডা — ছবির উপর ট্যাপ করে প্রোফাইল দেখুন</p>
+                </div>
+                <span id="openChatOnlinePill" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold border border-emerald-100 shrink-0">
+                    ● অনলাইন
+                </span>
+            </div>
+
+            <!-- Messages List -->
+            <div id="openChatMessagesList" class="flex-1 overflow-y-auto overflow-x-hidden p-4 md:p-5 space-y-3.5 bg-blush w-full max-w-full"></div>
+
+            <!-- Universal Live Typing Indicator for Open Chat -->
+            <div id="openChatTyping" class="hidden px-4 py-1.5 bg-blush w-full max-w-full shrink-0">
+                <div class="inline-flex items-center gap-2 bg-white border border-rose-100 px-3.5 py-1.5 rounded-full shadow-sm animate-fade-in">
+                    <span id="openChatTypingText" class="text-xs font-semibold text-slate-600">কেউ লিখছে</span>
+                    <div class="flex items-center gap-1 pt-0.5">
+                        <span class="typing-dot"></span>
+                        <span class="typing-dot"></span>
+                        <span class="typing-dot"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Compact 8-Column Emoji Picker -->
+            <div id="openEmojiBar" class="hidden emoji-grid-picker bg-white border-t border-rose-100"></div>
+
+            <!-- Strict Mobile-Safe Input Form -->
+            <form id="openChatForm" class="chat-input-bar bg-white border-t border-rose-100">
+                <button type="button" onclick="toggleOpenEmojiBar()" class="chat-emoji-toggle rounded-full text-slate-500 hover:text-coral-500 hover:bg-rose-50 flex items-center justify-center transition-colors" title="ইমোজি">
+                    <i class="fa-regular fa-face-smile text-xl"></i>
+                </button>
+                <input type="text" id="openChatInput" autocomplete="off" placeholder="ওপেন আড্ডায় কিছু লিখুন..." class="chat-input-field bg-rose-50/70 focus:bg-white border border-transparent focus:border-coral-400 rounded-full px-4 py-2 outline-none transition-all">
+                <button type="submit" class="chat-send-btn rounded-full bg-alap-grad text-white font-bold flex items-center justify-center shadow-md shadow-rose-200 active:scale-95 transition-all" title="পাঠান">
+                    <i class="fa-solid fa-paper-plane text-sm"></i>
+                </button>
+            </form>
+        </section>
+
+        <!-- ==================== TAB 3: PRIVATE CHAT (চ্যাট) ==================== -->
+        <section id="tab-chat" class="tab-section hidden flex-1 flex h-full min-h-0 min-w-0 max-w-6xl w-full mx-auto md:my-3 md:rounded-3xl md:border md:border-rose-100 md:shadow-sm bg-white overflow-hidden">
+            <!-- Left Inbox List -->
+            <div id="chatInboxPanel" class="w-full md:w-80 lg:w-96 border-r border-rose-100 flex flex-col h-full min-w-0 shrink-0 bg-white">
+                <div class="p-4 border-b border-rose-100/80">
+                    <h2 class="text-base md:text-lg font-bold text-ink flex items-center gap-2">
+                        <i class="fa-solid fa-comments text-coral-500"></i>
+                        <span>ব্যক্তিগত চ্যাট</span>
+                    </h2>
+                    <p class="text-xs text-slate-500">আপনার সব ১-বনাম-১ কথোপকথন</p>
+                </div>
+                <div id="chatThreadsList" class="flex-1 overflow-y-auto divide-y divide-rose-50"></div>
+            </div>
+
+            <!-- Right 1-on-1 Chat Window -->
+            <div id="chatWindowPanel" class="hidden md:flex flex-1 flex-col h-full min-h-0 min-w-0 w-full max-w-full overflow-hidden bg-blush relative">
+                <!-- Empty State -->
+                <div id="chatEmptyState" class="flex-1 flex flex-col items-center justify-center p-6 text-center">
+                    <div class="w-16 h-16 rounded-full bg-rose-50 text-coral-400 flex items-center justify-center text-2xl mb-3 shadow-sm">
+                        <i class="fa-regular fa-paper-plane"></i>
+                    </div>
+                    <h3 class="text-base font-bold text-ink">নতুন আলাপ শুরু করুন</h3>
+                    <p class="text-xs text-slate-500 max-w-xs mt-1">বাম পাশ থেকে যেকোনো চ্যাট বেছে নিন অথবা 'খুঁজুন' থেকে পছন্দের কাউকে মেসেজ দিন।</p>
+                </div>
+
+                <!-- Active Chat Content -->
+                <div id="chatActiveBox" class="hidden flex-1 flex flex-col h-full min-h-0 min-w-0 w-full max-w-full overflow-hidden">
+                    <!-- Chat Header -->
+                    <div class="bg-white border-b border-rose-100 px-3 md:px-5 py-2.5 flex items-center justify-between gap-2 w-full max-w-full shrink-0 shadow-[0_1px_6px_rgba(0,0,0,0.02)]">
+                        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                            <button onclick="closeMobileChatWindow()" class="md:hidden w-8 h-8 rounded-full hover:bg-rose-50 flex items-center justify-center text-slate-600 shrink-0">
+                                <i class="fa-solid fa-arrow-left"></i>
+                            </button>
+                            <div id="dmHeaderAvatar" onclick="openProfileDetail(activePartnerId)" class="w-10 h-10 rounded-full overflow-hidden cursor-pointer shrink-0 border border-rose-100"></div>
+                            <div class="min-w-0 flex-1 cursor-pointer" onclick="openProfileDetail(activePartnerId)">
+                                <h3 id="dmHeaderName" class="text-sm font-bold text-ink truncate">নাম</h3>
+                                <p id="dmHeaderStatus" class="text-[11px] font-medium text-emerald-600 truncate">● অনলাইন • ALAP-1005</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button onclick="openProfileDetail(activePartnerId)" class="w-9 h-9 rounded-full text-slate-400 hover:text-coral-500 hover:bg-rose-50 flex items-center justify-center transition-colors shrink-0" title="প্রোফাইল দেখুন">
+                                <i class="fa-solid fa-circle-info"></i>
+                            </button>
+                            <button onclick="blockActivePartner()" class="w-9 h-9 rounded-full text-slate-400 hover:text-red-500 hover:bg-red-50 flex items-center justify-center transition-colors shrink-0" title="ব্লক করুন">
+                                <i class="fa-solid fa-ban"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Messages List -->
+                    <div id="dmMessagesList" class="flex-1 overflow-y-auto overflow-x-hidden p-4 md:p-5 space-y-3 w-full max-w-full"></div>
+
+                    <!-- Wrapping Icebreaker Quick Chips -->
+                    <div id="dmIcebreakers" class="hidden w-full max-w-full px-3 pb-2 flex flex-wrap gap-1.5 justify-center"></div>
+
+                    <!-- Compact 8-Column Emoji Picker -->
+                    <div id="dmEmojiBar" class="hidden emoji-grid-picker bg-white border-t border-rose-100"></div>
+
+                    <!-- Strict Mobile-Safe Input Form -->
+                    <form id="dmChatForm" class="chat-input-bar bg-white border-t border-rose-100">
+                        <button type="button" onclick="toggleDmEmojiBar()" class="chat-emoji-toggle rounded-full text-slate-500 hover:text-coral-500 hover:bg-rose-50 flex items-center justify-center transition-colors" title="ইমোজি">
+                            <i class="fa-regular fa-face-smile text-xl"></i>
+                        </button>
+                        <input type="text" id="dmChatInput" autocomplete="off" placeholder="মেসেজ লিখুন..." class="chat-input-field bg-rose-50/70 focus:bg-white border border-transparent focus:border-coral-400 rounded-full px-4 py-2 outline-none transition-all">
+                        <button type="submit" class="chat-send-btn rounded-full bg-alap-grad text-white font-bold flex items-center justify-center shadow-md shadow-rose-200 active:scale-95 transition-all" title="পাঠান">
+                            <i class="fa-solid fa-paper-plane text-sm"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 4: PROFILE (প্রোফাইল) ==================== -->
+        <section id="tab-profile" class="tab-section hidden flex-1 overflow-y-auto px-3.5 md:px-6 py-5">
+            <div class="max-w-3xl mx-auto space-y-5 pb-6">
+                <!-- User Profile Card -->
+                <div class="bg-white rounded-3xl border border-rose-100 shadow-sm p-5 md:p-6 flex flex-col sm:flex-row items-center sm:items-start gap-5">
+                    <div id="myProfileAvatar" class="w-24 h-24 rounded-2xl overflow-hidden border-4 border-rose-100 shadow-md shrink-0 bg-rose-50"></div>
+                    <div class="flex-1 text-center sm:text-left min-w-0 w-full">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div>
+                                <h2 id="myProfileName" class="text-xl font-bold text-ink">অতিথি</h2>
+                                <p id="myProfileMeta" class="text-xs text-slate-500 font-medium mt-0.5">শহর • বয়স</p>
+                            </div>
+                            <button onclick="openEditProfileModal(true)" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-rose-50 hover:bg-rose-100 text-coral-600 font-bold text-xs transition-colors">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                                <span>প্রোফাইল এডিট করুন</span>
+                            </button>
+                        </div>
+
+                        <!-- Prominent Unique Alap ID Card -->
+                        <div class="mt-3.5 p-3 rounded-2xl bg-gradient-to-r from-rose-50 via-pink-50 to-purple-50 border border-rose-200/80 flex flex-wrap items-center justify-between gap-2">
+                            <div class="text-left">
+                                <span class="text-[11px] font-semibold text-slate-500 block">আপনার ইউনিক আলাপ আইডি</span>
+                                <span id="myProfileAlapId" class="text-base font-extrabold tracking-wider text-coral-600">ALAP-0000</span>
+                            </div>
+                            <button onclick="copyAlapId(myProfile?.alapId)" class="px-3.5 py-1.5 rounded-full bg-alap-grad text-white text-xs font-bold shadow-sm active:scale-95 transition-all flex items-center gap-1.5">
+                                <i class="fa-regular fa-copy"></i>
+                                <span>কোড কপি করুন</span>
+                            </button>
+                        </div>
+
+                        <p id="myProfileBio" class="text-sm text-slate-600 mt-3 bg-blush p-3.5 rounded-2xl border border-rose-100/70"></p>
+                        <div id="myProfileInterests" class="flex flex-wrap justify-center sm:justify-start gap-1.5 mt-3"></div>
+                    </div>
+                </div>
+
+                <!-- Liked Profiles Section -->
+                <div class="bg-white rounded-3xl border border-rose-100 shadow-sm p-5">
+                    <h3 class="text-base font-bold text-ink flex items-center gap-2 mb-3.5">
+                        <span class="text-coral-500">❤️</span>
+                        <span>আপনি যাদের লাইক দিয়েছেন</span>
+                    </h3>
+                    <div id="likedProfilesList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                </div>
+
+                <!-- Blocked Users Section -->
+                <div class="bg-white rounded-3xl border border-rose-100 shadow-sm p-5">
+                    <h3 class="text-base font-bold text-ink flex items-center gap-2 mb-3.5">
+                        <span>🚫</span>
+                        <span>ব্লক করা ইউজার তালিকা</span>
+                    </h3>
+                    <div id="blockedProfilesList" class="space-y-2"></div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== MOBILE STICKY BOTTOM NAV (4 TABS) ==================== -->
+    <nav class="md:hidden bg-white/95 backdrop-blur border-t border-rose-100 flex items-center justify-around py-2 px-1 shrink-0 z-30 shadow-[0_-4px_16px_rgba(31,26,44,0.04)]">
+        <button onclick="switchTab('discover')" id="nav-mobile-discover" class="nav-btn-mobile flex flex-col items-center justify-center flex-1 py-1 text-coral-500">
+            <i class="fa-solid fa-compass text-lg"></i>
+            <span class="text-[10px] font-bold mt-0.5">খুঁজুন</span>
+        </button>
+        <button onclick="switchTab('openchat')" id="nav-mobile-openchat" class="nav-btn-mobile flex flex-col items-center justify-center flex-1 py-1 text-slate-400">
+            <i class="fa-solid fa-earth-asia text-lg"></i>
+            <span class="text-[10px] font-bold mt-0.5">ওপেন আড্ডা</span>
+        </button>
+        <button onclick="switchTab('chat')" id="nav-mobile-chat" class="nav-btn-mobile relative flex flex-col items-center justify-center flex-1 py-1 text-slate-400">
+            <i class="fa-solid fa-comments text-lg"></i>
+            <span class="text-[10px] font-bold mt-0.5">চ্যাট</span>
+            <span id="mobileUnreadBadge" class="hidden absolute top-0.5 right-4 min-w-[17px] h-[17px] px-1 rounded-full bg-coral-500 text-white text-[10px] font-bold flex items-center justify-center border-2 border-white">0</span>
+        </button>
+        <button onclick="switchTab('profile')" id="nav-mobile-profile" class="nav-btn-mobile flex flex-col items-center justify-center flex-1 py-1 text-slate-400">
+            <i class="fa-solid fa-user text-lg"></i>
+            <span class="text-[10px] font-bold mt-0.5">প্রোফাইল</span>
+        </button>
+    </nav>
+
+    <!-- ==================== WELCOME / EDIT PROFILE MODAL ==================== -->
+    <div id="profileSetupModal" class="fixed inset-0 z-50 hidden bg-ink/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden my-auto animate-fade-in">
+            <div class="bg-alap-grad p-5 text-white flex items-center justify-between">
+                <div>
+                    <h2 id="profileModalHeading" class="text-xl font-bold">আলাপে স্বাগতম! 🌸</h2>
+                    <p class="text-xs text-rose-100 mt-0.5">আপনার পছন্দমতো ছবি ও তথ্য দিয়ে প্রোফাইল তৈরি করুন</p>
+                </div>
+                <button id="closeSetupModalBtn" onclick="closeEditProfileModal()" class="hidden w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="profileSetupForm" class="p-5 space-y-3.5 max-h-[80vh] overflow-y-auto">
+                <!-- Preview + Gallery Photo Upload -->
+                <div class="flex flex-col items-center gap-2.5">
+                    <div id="setupAvatarPreview" class="w-24 h-24 rounded-2xl overflow-hidden border-4 border-white ring-2 ring-coral-300 shadow-md bg-rose-50"></div>
+                    <div class="flex items-center gap-2">
+                        <label class="cursor-pointer px-3.5 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-coral-600 text-xs font-bold border border-rose-200 flex items-center gap-1.5 transition-colors">
+                            <i class="fa-solid fa-camera"></i>
+                            <span>গ্যালারি থেকে ছবি দিন</span>
+                            <input type="file" id="customPhotoInput" accept="image/*" class="hidden">
+                        </label>
+                        <button type="button" id="removeCustomPhotoBtn" onclick="clearCustomPhoto()" class="hidden px-2.5 py-1.5 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold">
+                            ছবি সরান
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Categorized Diverse Avatar Picker -->
+                <div class="space-y-2">
+                    <div id="avatarCategoryTabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+                    <div id="avatarPickerGrid" class="grid grid-cols-5 gap-2 max-h-36 overflow-y-auto p-1 bg-blush rounded-2xl border border-rose-100"></div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2.5">
+                    <div class="col-span-2">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">আপনার নাম *</label>
+                        <input type="text" id="fieldName" required maxlength="28" placeholder="যেমন: রাহাত বা তাসনিম" class="w-full bg-blush border border-rose-200/80 focus:border-coral-400 focus:bg-white rounded-xl px-3.5 py-2 text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">বয়স *</label>
+                        <input type="number" id="fieldAge" required min="18" max="70" value="23" class="w-full bg-blush border border-rose-200/80 focus:border-coral-400 focus:bg-white rounded-xl px-3.5 py-2 text-sm outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">লিঙ্গ *</label>
+                        <select id="fieldGender" class="w-full bg-blush border border-rose-200/80 focus:border-coral-400 focus:bg-white rounded-xl px-3 py-2 text-sm outline-none">
+                            <option value="পুরুষ">পুরুষ</option>
+                            <option value="নারী">নারী</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">শহর *</label>
+                        <select id="fieldCity" class="w-full bg-blush border border-rose-200/80 focus:border-coral-400 focus:bg-white rounded-xl px-3 py-2 text-sm outline-none">
+                            <option value="ঢাকা">ঢাকা</option>
+                            <option value="চট্টগ্রাম">চট্টগ্রাম</option>
+                            <option value="সিলেট">সিলেট</option>
+                            <option value="রাজশাহী">রাজশাহী</option>
+                            <option value="খুলনা">খুলনা</option>
+                            <option value="বরিশাল">বরিশাল</option>
+                            <option value="রংপুর">রংপুর</option>
+                            <option value="ময়মনসিংহ">ময়মনসিংহ</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">নিজের সম্পর্কে</label>
+                    <textarea id="fieldBio" rows="2" maxlength="130" placeholder="নতুন বন্ধু বানাতে ও গল্প করতে ভালোবাসি..." class="w-full bg-blush border border-rose-200/80 focus:border-coral-400 focus:bg-white rounded-xl px-3.5 py-2 text-sm outline-none resize-none"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1.5">আপনার আগ্রহসমূহ</label>
+                    <div id="setupInterestsGrid" class="flex flex-wrap gap-1.5"></div>
+                </div>
+
+                <button type="submit" id="saveProfileSubmitBtn" class="w-full py-3 rounded-full bg-alap-grad text-white font-bold text-sm shadow-lg shadow-rose-200 active:scale-[0.99] transition-all">
+                    প্রোফাইল সেভ করুন ও প্রবেশ করুন
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== PROFILE DETAIL MODAL ==================== -->
+    <div id="profileDetailModal" class="fixed inset-0 z-50 hidden bg-ink/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full shadow-2xl overflow-hidden animate-fade-in relative">
+            <button onclick="closeProfileDetail()" class="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-black/35 hover:bg-black/50 text-white flex items-center justify-center">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div id="detailVisualBanner" class="w-full h-56 overflow-hidden bg-rose-100 relative"></div>
+
+            <div class="px-5 pb-5 pt-4 text-center">
+                <div class="flex items-center justify-center gap-2">
+                    <h3 id="detailName" class="text-xl font-bold text-ink">নাম, ২৩</h3>
+                    <span id="detailRealBadge" class="hidden px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">রিয়েল</span>
+                </div>
+                <div class="mt-1.5 flex items-center justify-center gap-1.5">
+                    <span id="detailAlapId" class="px-2.5 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-coral-600 text-xs font-extrabold tracking-wide">ID: ALAP-1005</span>
+                    <button id="detailCopyIdBtn" class="w-6 h-6 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-coral-600 flex items-center justify-center text-[11px] transition-colors" title="আইডি কপি করুন">
+                        <i class="fa-regular fa-copy"></i>
+                    </button>
+                </div>
+                <p id="detailMeta" class="text-xs text-slate-500 font-medium mt-1"></p>
+                <p id="detailStatus" class="text-xs font-bold text-emerald-600 mt-0.5">● অনলাইন</p>
+
+                <p id="detailBio" class="text-sm text-slate-600 mt-3 bg-blush p-3 rounded-2xl border border-rose-100/80 leading-relaxed"></p>
+                <div id="detailInterests" class="flex flex-wrap justify-center gap-1.5 mt-3"></div>
+                <div id="detailActionRow" class="grid grid-cols-2 gap-2.5 mt-5">
+                    <button id="detailLikeBtn" class="py-2.5 px-4 rounded-full border border-rose-200 bg-rose-50 hover:bg-rose-100 text-coral-600 font-bold text-sm flex items-center justify-center gap-1.5 transition-all">
+                        <span>❤️</span><span id="detailLikeLabel">লাইক</span>
+                    </button>
+                    <button id="detailMsgBtn" class="py-2.5 px-4 rounded-full bg-alap-grad text-white font-bold text-sm shadow-md shadow-rose-200 flex items-center justify-center gap-1.5 transition-all">
+                        <span>💬</span><span>মেসেজ</span>
+                    </button>
+                </div>
+                <button id="detailBlockBtn" class="mt-3.5 text-xs text-slate-400 hover:text-red-500 font-medium">
+                    <i class="fa-solid fa-ban mr-1"></i>ব্লক করুন
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== HIDDEN OWNER AI CONTROL PANEL (5-TAP LOGO) ==================== -->
+    <div id="ownerAiModal" class="fixed inset-0 z-[80] hidden bg-ink/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden animate-fade-in">
+            <div class="bg-ink p-4 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-sparkles text-coral-400"></i>
+                    <h2 class="text-base font-bold">AI কন্ট্রোল প্যানেল</h2>
+                </div>
+                <button onclick="closeOwnerAiModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Free Gemini API Key (Google AI Studio)</label>
+                    <input type="password" id="ownerGeminiKeyInput" autocomplete="off" placeholder="AIzaSy..." class="w-full bg-blush border border-rose-200 focus:border-coral-400 focus:bg-white rounded-xl px-3.5 py-2.5 text-sm outline-none font-mono">
+                    <p class="text-[11px] text-slate-400 mt-1">শুধু আপনার এই ব্রাউজারে সেভ থাকবে (অন্য কেউ দেখতে পাবে না)।</p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">ফ্রি মডেল বেছে নিন</label>
+                    <select id="ownerGeminiModelSelect" class="w-full bg-blush border border-rose-200 focus:border-coral-400 focus:bg-white rounded-xl px-3.5 py-2.5 text-sm outline-none">
+                        <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (দ্রুত ও ফ্রি)</option>
+                        <option value="gemini-3.8-flash">gemini-3.8-flash (স্মার্ট ও ফ্রি)</option>
+                        <option value="gemini-4-hydrogen">gemini-4-hydrogen (লেটেস্ট ফ্রি)</option>
+                    </select>
+                </div>
+
+                <div id="ownerTestResult" class="hidden text-xs font-semibold p-3 rounded-xl border"></div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" onclick="testOwnerGeminiKey()" id="ownerTestBtn" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-ink font-bold text-xs transition-colors">
+                        কানেকশন টেস্ট করুন
+                    </button>
+                    <button type="button" onclick="saveOwnerGeminiSettings()" class="py-2.5 px-3 rounded-xl bg-alap-grad text-white font-bold text-xs shadow-sm">
+                        সেভ করুন
+                    </button>
+                </div>
+
+                <button type="button" onclick="clearOwnerGeminiKey()" class="w-full py-2 rounded-xl text-xs font-semibold text-red-500 hover:bg-red-50 transition-colors">
+                    সেভ করা Key মুছে ফেলুন
+                </button>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- ==================== APPLICATION SCRIPT (FIREBASE v10.12.2 + REAL GEMINI AI) ==================== -->
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+        getFirestore, doc, setDoc, addDoc, collection, query, orderBy, limit, onSnapshot, getDocs
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // ==================== GEMINI CANVAS RUNTIME API KEY ====================
+    const apiKey = ""; // Canvas runtime injects key automatically when previewed here.
+
+    // ==================== EXACT LIVE FIREBASE CONFIG ====================
+    const firebaseConfig = {
+        apiKey: "AIzaSyCTVjaMfROnOXGVz4Ix9ThjillSBe7r0_E",
+        authDomain: "alap-adda.firebaseapp.com",
+        projectId: "alap-adda",
+        storageBucket: "alap-adda.firebasestorage.app",
+        messagingSenderId: "474079822551",
+        appId: "1:474079822551:web:8894e0f9b36bbc4d75e692"
+    };
+
+    // ==================== CONSTANTS ====================
+    const ALL_INTERESTS = ['কফি', 'ভ্রমণ', 'বই পড়া', 'গান', 'ক্রিকেট', 'গেমিং', 'সিনেমা', 'ফটোগ্রাফি', 'রান্না', 'আর্ট'];
+    const QUICK_CHIPS = [
+        { label: 'ঢাকা', query: 'ঢাকা' },
+        { label: 'কফি ☕', query: 'কফি' },
+        { label: 'ভ্রমণ ✈️', query: 'ভ্রমণ' },
+        { label: 'গান 🎵', query: 'গান' },
+        { label: 'চট্টগ্রাম', query: 'চট্টগ্রাম' },
+        { label: 'রাজশাহী', query: 'রাজশাহী' },
+        { label: 'বই পড়া 📚', query: 'বই পড়া' },
+        { label: 'সিলেট', query: 'সিলেট' }
+    ];
+    const QUICK_EMOJIS = [
+        '😊', '😂', '❤️', '😅', '🔥', '☕', '🎵', '🌸',
+        '👍', '😍', '🥺', '🤣', '😭', '🙏', '✨', '🎉',
+        '😎', '🤔', '😴', '🤤', '🌧️', '🍕', '🎸', '🫶',
+        '👀', '💀', '😌', '🥳', '💯', '🤗', '😜', '👋'
+    ];
+    const ICEBREAKERS = ['হাই কেমন আছো?', 'তোমার প্রোফাইলটা ভালো লাগলো', 'কি করছো এখন?', 'চা না কফি বেশি প্রিয়? ☕'];
+
+    // ==================== 20 UNIQUE BESPOKE SVG ARTWORKS ====================
+    const ARTWORK_CATALOG = [
+        {
+            id: 'art_cafe_girl', cat: 'পোর্ট্রেট', label: 'ক্যাফে ও কফি',
+            svg: `<svg viewBox="0 0 240 280" class="w-full h-full object-cover block" xmlns="http://www.w3.org/2000/svg">
+                <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFE4E6"/><stop offset="100%" stop-color="#FDE68A"/></linearGradient></defs>
+                <rect width="240" height="280" fill="url(#g1)"/>
+                <circle cx="195" cy="52" r="36" fill="#FFF" opacity="0.45"/>
+                <path d="M58 135 C58 55, 182 55, 182 135 L195 245 C150 258, 90 258, 45 245 Z" fill="#1E1B4B"/>
+                <path d="M35 280 C45 208, 195 208, 205 280 Z" fill="#E11D48"/>
+                <rect x="103" y="176" width="34" height="36" rx="12" fill="#F6D2AD"/>
+                <ellipse cx="120" cy="132" rx="48" ry="54" fill="#F6D2AD"/>
+                <path d="M72 115 C86 72, 154 72, 168 115 C144 96, 96 96, 72 115 Z" fill="#1E1B4B"/>
+                <circle cx="101" cy="134" r="5" fill="#1F1A2C"/><circle cx="139" cy="134" r="5" fill="#1F1A2C"/>
+                <circle cx="103" cy="132" r="1.8" fill="#FFF"/><circle cx="141" cy="132" r="1.8" fill="#FFF"/>
+                <ellipse cx="88" cy="148" rx="9" ry="5" fill="#FB7185" opacity="0.4"/>
+                <ellipse cx="152" cy="148" rx="9" ry="5" fill="#FB7185" opacity="0.4"/>
+                <path d="M106 156 Q120 168 134 156" fill="none" stroke="#881337" stroke-width="4" stroke-linecap="round"/>
+                <rect x="148" y="218" width="44" height="46" rx="10" fill="#FFF" stroke="#CBD5E1" stroke-width="3"/>
+                <path d="M192 228 C206 228, 206 250, 192 250" fill="none" stroke="#FFF" stroke-width="5"/>
+                <path d="M162 208 Q166 196 162 188 M174 206 Q178 194 174 186" fill="none" stroke="#FFF" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+            </svg>`
+        },
+        {
+            id: 'art_mountain_guy', cat: 'লাইফস্টাইল', label: 'পাহাড় ও ক্যামেরা',
+            svg: `<svg viewBox="0 0 240 280" class="w-full h-full object-cover block" xmlns="http://www.w3.org/2000/svg">
+                <defs><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38BDF8"/><stop offset="65%" stop-color="#BAE6FD"/><stop offset="100%" stop-color="#E0F2FE"/></linearGradient></defs>
+                <rect width="240" height="280" fill="url(#g2)"/>
+                <polygon points="-10,210 75,115 155,210" fill="#0369A1" opacity="0.35"/>
+                <polygon points="95,210 185,95 260,210" fill="#0284C7" opacity="0.45"/>
+                <path d="M38 280 C48 210, 192 210, 202 280 Z" fill="#1E293B"/>
+                <rect x="104" y="176" width="32" height="34" rx="10" fill="#E4B282"/>
+                <ellipse cx="120" cy="130" rx="45" ry="50" fill="#E4B282"/>
+                <path d="M74 115 C74 68, 166 68, 166 115 C146 92, 94 92, 74 115 Z" fill="#0F172A"/>
+                <path d="M84 152 Q120 182 156 152 L150 174 Q120 192 90 174 Z" fill="#0F172A" opacity="0.85"/>
+                <rect x="86" y="120" width="28" height="20" rx="6" fill="none" stroke="#0F172A" stroke-width="4"/>
+                <rect x="126" y="120" width="28" height="20" rx="6" fill="none" stroke="#0F172A" stroke-width="4"/>
+                <line x1="114" y1="130" x2="126" y2="130" stroke="#0F172A" stroke-width="4"/>
+                <circle cx="100" cy="130" r="4" fill="#0F172A"/><circle cx="140" cy="130" r="4" fill="#0F172A"/>
+                <path d="M108 156 Q120 164 132 156" fill="none" stroke="#FFF" stroke-width="3" stroke-linecap="round"/>
+                <rect x="85" y="226" width="70" height="44" rx="10" fill="#334155" stroke="#94A3B8" stroke-width="3"/>
+                <circle cx="120" cy="248" r="15" fill="#0F172A" stroke="#CBD5E1" stroke-width="3"/>
+                <circle cx="120" cy="248" r="6" fill="#38BDF8"/>
+            </svg>`
+        },
+        {
+            id: 'art_hijab_pastel', cat: 'পোর্ট্রেট', label: 'প্যাস্টেল হিজাব',
+            svg: `<svg viewBox="0 0 240 280" class="w-full h-full object-cover block" xmlns="http://www.w3.org/2000/svg">
+                <defs><linearGradient id="g3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FDF2F8"/><stop offset="100%" stop-color="#DDD6FE"/></linearGradient></defs>
+                <rect width="240" height="280" fill="url(#g3)"/>
+                <circle cx="44" cy="60" r="24" fill="#F9A8D4" opacity="0.35"/>
+                <circle cx="200" cy="180" r="34" fill="#C4B5FD" opacity="0.35"/>
+                <path d="M52 135 C52 58, 188 58, 188 135 L208 280 L32 280 Z" fill="#9D174D"/>
+                <path d="M68 132 C68 78, 172 78, 172 132 C172 178, 150 198, 120 198 C90 198, 68 178, 68 132 Z" fill="#F7D5B1"/>
+                <path d="M68 128 C82 95, 158 95, 172 128 C165 82, 75 82, 68 128 Z" fill="#BE185D"/>
+                <circle cx="100" cy="136" r="5" fill="#1F1A2C"/><circle cx="140" cy="136" r="5" fill="#1F1A2C"/>
+                <ellipse cx="86" cy="150" rx="8" ry="4.5" fill="#FB7185" opacity="0.4"/>
+                <ellipse cx="154" cy="150" rx="8" ry="4.5" fill="#FB7185" opacity="0.4"/>
+                <path d="M107 160 Q120 172 133 160" fill="none" stroke="#881337" stroke-width="3.8" stroke-linecap="round"/>
+                <path d="M64 218 Q120 245 176 218" fill="none" stroke="#F472B6" stroke-width="5" opacity="0.6"/>
+            </svg>`
+        },
+        {
+            id: 'art_neon_night', cat: 'অ্যানিমে/আর্ট', label: 'নিয়ন নাইট ভাইব',
+            svg: `<svg viewBox="0 0 240 280" class="w-full h-full object-cover block" xmlns="http://www.w3.org/2000/svg">
+                <defs><linearGradient id="g4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0F172A"/><stop offset="55%" stop-color="#311042"/><stop offset="100%" stop-color="#701A75"/></linearGradient></defs>
+                <rect width="240" height="280" fill="url(#g4)"/>
+                <circle cx="185" cy="60" r="28" fill="#F43F5E" opacity="0.85"/>
+                <rect x="18" y="150" width="32" height="130" fill="#1E1B4B"/><rect x="195" y="130" width="38" height="150" fill="#1E1B4B"/>
+                <path d="M40 280 C50 205, 190 205, 200 280 Z" fill="#1E293B" stroke="#38BDF8" stroke-width="3"/>
+                <ellipse cx="120" cy="130" rx="44" ry="50" fill="#E8B88A"/>
+                <path d="M72 122 C74 62, 168 62, 168 122 C145 96, 95 96, 72 122 Z" fill="#0F172A"/>
+                <path d="M68 118 C68 78, 172 78, 172 118" fill="none" stroke="#38BDF8" stroke-width="8" stroke-linecap="round"/>
+                <rect x="62" y="114" width="16" height="36" rx="8" fill="#EC4899"/>
+                <rect x="162" y="114" width="16" height="36" rx="8" fill="#EC4899"/>
+                <circle cx="102" cy="134" r="4.5" fill="#0F172A"/><circle cx="138" cy="134" r="4.5" fill="#0F172A"/>
+                <path d="M108 156 Q120 163 132 154" fill="none" stroke="#7C2D12" stroke-width="3.5" stroke-linecap="round"/>
+            </svg>`
+        },
+        {
+            id: 'art_sunset_silhouette', cat: 'অ্যানিমে/আর্ট', label: 'সানসেট সিলুয়েট',
+            svg: `<svg viewBox="0 0 240 280" class="w-full h-full object-cover block" xmlns="http://www.w3.org/2000/svg">
+                <defs><linearGradient id="g5" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F97316"/><stop offset="55%" stop-color="#FB7185"/><stop offset="100%" stop-color="#4C1D95"/></linearGradient></defs>
+                <rect width="240" height="280" fill="url(#g5)"/>
+                <circle cx="120" cy="140" r="64" fill="#FEF08A" opacity="0.88"/>
+                <path d="M0 225 Q120 198 240 225 L240 280 L0 280 Z" fill="#2E1065"/>
+                <circle cx="122" cy="128" r="36" fill="#1E1B4B"/>
+                <path d="M150 118 Q174 134 152 158" fill="#1E1B4B"/>
+                <path d="M62 280 C74 195, 168 195, 180 280 Z" fill="#1E1B4B"/>
+                <path d="M35 65 Q42 58 49 65 Q56 58 63 65" fill="none" stroke="#1E1B4B" stroke-width="2.5" opacity="0.6"/>
+            </svg>`
+        },
+        {
+            id: 'art_panjabi_festive', cat: 'স্টাইলিশ', label: 'পাঞ্জাবি স্টাইল',
+            svg: `<svg viewBox="0 0 240 280" class="w-full h-full object-cover block" xmlns="http://www.w3.org/2000/svg">
+                <defs><linearGradient id="g6" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ECFDF5"/><stop offset="100%" stop-color="#A7F3D0"/></linearGradient></defs>
+                <rect width="240" height="280" fill="url(#g6)"/>
+                <path d="M34 280 C44 205, 196 205, 206 280 Z" fill="#065F46"/>
+                <rect x="112" y="206" width="16" height="74" fill="#047857"/>
+                <circle cx="120" cy="224" r="3" fill="#FDE68A"/><circle cx="120" cy="242" r="3" fill="#FDE68A"/><circle cx="120" cy="260" r="3" fill="#FDE68A"/>
+                <rect x="103" y="175" width="34" height="35" rx="10" fill="#DDA77B"/>
+                <ellipse cx="120" cy="128" rx="46" ry="52" fill="#DDA77B"/>
+                <path d="M74 114 C76 62, 166 62, 166 114 C146 92, 96 92, 74 114 Z" fill="#18181B"/>
+                <circle cx="101" cy="130" r="4.5" fill="#18181B"/><circle cx="139" cy="130" r="4.5" fill="#18181B"/>
+                <path d="M106 154 Q120 165 134 154" fill="none" stroke="#7C2D12" stroke-width="3.8" stroke-linecap="round"/>
+            </svg>`
+        },
+        {
+            id: 'art_saree_artistic', cat: 'স্টাইলিশ', label: 'শাড়ি ও টিপ',
+            svg: `<svg viewBox="0 0 240 280" class="w-full h-full object-cover block" xmlns="http://www.w3.org/2000/svg">
+                <defs><linearGradient id="g7" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FEF3C7"/><stop offset="100%" stop-color="#FCA5A5"/></linearGradient></defs>
+                <rect width="240" height="280" fill="url(#g7)"/>
+                <circle cx="120" cy="64" r="24" fill="#1C1917"/>
+                <circle cx="142" cy="70" r="7" fill="#FFF"/><circle cx="148" cy="78" r="6" fill="#FDE047"/>
+                <path d="M35 280 C45 208, 195 208, 205 280 Z" fill="#DC2626"/>
+                <path d="M55 280 L155 208 L195 280 Z" fill="#F59E0B" opacity="0.9"/>
+                <rect x="104" y="176" width="32" height="34" rx="10" fill="#F4C79F"/>
+                <ellipse cx="120" cy="130" rx="46" ry="52" fill="#F4C79F"/>
+                <path d="M74 116 C82 70, 158 70, 166 116 C144 96, 96 96, 74 116 Z" fill="#1C1917"/>
+                <circle cx="120" cy="116" r="4.5" fill="#DC2626"/>
+                <circle cx="101" cy="133" r="4.8" fill="#1C1917"/><circle cx="139" cy="133" r="4.8" fill="#1C1917"/>
+                <path d="M107 156 Q120 166 133 156" fill="none" stroke="#991B1B" stroke-width="3.8" stroke-linecap="round"/>
+            </svg>`
+        },
+        {
+            id: 'art_guitar_vibe', cat: 'লাইফস্টাইল', label: 'গিটার ও মিউজিক',
+            svg: `<svg viewBox="0 0 240 280" class="w-full h-full object-cover block" xmlns="http://www.w3.org/2000/svg">
+                <defs><linearGradient id="g8" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1E293B"/><stop offset="100%" stop-color="#0F766E"/></linearGradient></defs>
+                <rect width="240" height="280" fill="url(#g8)"/>
+                <text x="32" y="70" font-size="28" fill="#5EEAD4" opacity="0.7">♪</text>
+                <text x="184" y="96" font-size="34" fill="#FDE047" opacity="0.7">♫</text>
+                <path d="M40 280 C50 208, 190 208, 200 280 Z" fill="#F59E0B"/>
+                <ellipse cx="120" cy="128" rx="44" ry="50" fill="#E8B88A"/>
+                <circle cx="84" cy="96" r="18" fill="#1C1917"/><circle cx="120" cy="82" r="22" fill="#1C1917"/><circle cx="156" cy="96" r="18" fill="#1C1917"/>
+                <circle cx="102" cy="130" r="4.5" fill="#1C1917"/><circle cx="138" cy="130" r="4.5" fill="#1C1917"/>
+                <path d="M108 152 Q120 162 132 152" fill="none" stroke="#7C2D12" stroke-width="3.5" stroke-linecap="round"/>
+                <ellipse cx="152" cy="245" rx="40" ry="30" fill="#B45309" stroke="#FDE68A" stroke-width="3"/>
+                <circle cx="152" cy="245" r="10" fill="#451A03"/>
+                <rect x="65" y="218" width="60" height="12" rx="4" transform="rotate(24 65 218)" fill="#78350F"/>
+            </svg>`
+        },
+        {
+            id: 'art_cap_hoodie', cat: 'ক্যাজুয়াল', label: 'ক্যাপ ও হুডি',
+            svg: `<svg viewBox="0 0 240 280" class="w-full h-full object-cover block" xmlns="http://www.w3.org/2000/svg">
+                <defs><linearGradient id="g9" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#DBEAFE"/><stop offset="100%" stop-color="#C7D2FE"/></linearGradient></defs>
+                <rect width="240" height="280" fill="url(#g9)"/>
+                <path d="M30 280 C40 202, 200 202, 210 280 Z" fill="#4F46E5"/>
+                <line x1="104" y1="212" x2="104" y2="255" stroke="#FFF" stroke-width="4" stroke-linecap="round"/>
+                <line x1="136" y1="212" x2="136" y2="255" stroke="#FFF" stroke-width="4" stroke-linecap="round"/>
+                <ellipse cx="120" cy="136" rx="45" ry="48" fill="#E6B585"/>
+                <path d="M72 114 C72 68, 168 68, 168 114 Z" fill="#1E293B"/>
+                <rect x="68" y="106" width="124" height="14" rx="7" fill="#334155"/>
+                <circle cx="102" cy="138" r="4.5" fill="#0F172A"/><circle cx="138" cy="138" r="4.5" fill="#0F172A"/>
+                <path d="M108 160 Q120 168 134 158" fill="none" stroke="#7C2D12" stroke-width="3.5" stroke-linecap="round"/>
+            </svg>`
+        },
+        {
+            id: 'art_bookworm_cozy', cat: 'ক্যাজুয়াল', label: 'বই ও চশমা',
+            svg: `<svg viewBox="0 0 240 280" class="w-full h-full object-cover block" xmlns="http://www.w3.org/2000/svg">
+                <defs><linearGradient id="g10" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FEFCE8"/><stop offset="100%" stop-color="#FED7AA"/></linearGradient></defs>
+                <rect width="240" height="280" fill="url(#g10)"/>
+                <path d="M62 130 C62 60, 178 60, 178 130 L184 195 C150 205, 90 205, 56 195 Z" fill="#431407"/>
+                <path d="M36 280 C48 210, 192 210, 204 280 Z" fill="#0D9488"/>
+                <ellipse cx="120" cy="132" rx="45" ry="50" fill="#F5CFA0"/>
+                <path d="M74 114 C90 74, 150 74, 166 114 C144 98, 96 98, 74 114 Z" fill="#431407"/>
+                <circle cx="100" cy="134" r="14" fill="none" stroke="#1F1A2C" stroke-width="3.5"/>
+                <circle cx="140" cy="134" r="14" fill="none" stroke="#1F1A2C" stroke-width="3.5"/>
+                <line x1="114" y1="134" x2="126" y2="134" stroke="#1F1A2C" stroke-width="3.5"/>
+                <circle cx="100" cy="134" r="4" fill="#1F1A2C"/><circle cx="140" cy="134" r="4" fill="#1F1A2C"/>
+                <path d="M108 158 Q120 166 132 158" fill="none" stroke="#7C2D12" stroke-width="3.5" stroke-linecap="round"/>
+                <rect x="64" y="220" width="112" height="58" rx="8" fill="#FFF" stroke="#F59E0B" stroke-width="4"/>
+                <line x1="120" y1="220" x2="120" y2="278" stroke="#F59E0B" stroke-width="3"/>
+            </svg>`
+        },
+        {
+            id: 'art_polaroid_pink', cat: 'অ্যানিমে/আর্ট', label: 'পোলারয়েড পিংক',
+            svg: `<svg viewBox="0 0 240 280" class="w-full h-full object-cover block" xmlns="http://www.w3.org/2000/svg">
+                <rect width="240" height="280" fill="#FCE7F3"/>
+                <rect x="22" y="20" width="196" height="236" rx="14" fill="#FFF" stroke="#FBCFE8" stroke-width="3"/>
+                <rect x="34" y="32" width="172" height="172" rx="10" fill="#FDF2F8"/>
+                <circle cx="120" cy="108" r="38" fill="#F7D5B1"/>
+                <path d="M80 105 C80 62, 160 62, 160 105 C140 85, 100 85, 80 105 Z" fill="#EC4899"/>
+                <circle cx="105" cy="112" r="4.5" fill="#1F1A2C"/><circle cx="135" cy="112" r="4.5" fill="#1F1A2C"/>
+                <path d="M110 128 Q120 136 130 128" fill="none" stroke="#BE185D" stroke-width="3.5" stroke-linecap="round"/>
+                <path d="M62 204 C72 156, 168 156, 178 204 Z" fill="#F43F5E"/>
+                <text x="120" y="236" text-anchor="middle" font-size="14" font-weight="bold" fill="#9D174D">✨ Sweet Vibes ✨</text>
+            </svg>`
+        },
+        {
+            id: 'art_rooftop_chill', cat: 'লাইফস্টাইল', label: 'ছাদ ও রাতের আকাশ',
+            svg: `<svg viewBox="0 0 240 280" class="w-full h-full object-cover block" xmlns="http://www.w3.org/2000/svg">
+                <defs><linearGradient id="g12" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0F172A"/><stop offset="100%" stop-color="#1E3A8A"/></linearGradient></defs>
+                <rect width="240" height="280" fill="url(#g12)"/>
+                <circle cx="54" cy="54" r="22" fill="#FEF9C3"/>
+                <circle cx="64" cy="48" r="19" fill="#0F172A"/>
+                <circle cx="165" cy="48" r="2.5" fill="#FFF"/><circle cx="195" cy="82" r="2" fill="#FFF"/><circle cx="130" cy="66" r="2" fill="#FFF"/>
+                <path d="M36 280 C46 210, 194 210, 204 280 Z" fill="#334155"/>
+                <ellipse cx="120" cy="134" rx="44" ry="48" fill="#DDA77B"/>
+                <path d="M74 118 C78 72, 162 72, 166 118 C144 98, 96 98, 74 118 Z" fill="#0F172A"/>
+                <circle cx="102" cy="136" r="4" fill="#0F172A"/><circle cx="138" cy="136" r="4" fill="#0F172A"/>
+                <path d="M110 156 Q120 162 130 156" fill="none" stroke="#7C2D12" stroke-width="3.5" stroke-linecap="round"/>
+            </svg>`
+        },
+        {
+            id: 'art_beanie_winter', cat: 'ক্যাজুয়াল', label: 'শীতের বিনি ক্যাপ',
+            svg: `<svg viewBox="0 0 240 280" class="w-full h-full object-cover block" xmlns="http://www.w3.org/2000/svg">
+                <defs><linearGradient id="g13" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F1F5F9"/><stop offset="100%" stop-color="#CBD5E1"/></linearGradient></defs>
+                <rect width="240" height="280" fill="url(#g13)"/>
+                <path d="M36 280 C46 205, 194 205, 204 280 Z" fill="#B91C1C"/>
+                <ellipse cx="120" cy="138" rx="45" ry="48" fill="#F5CFA0"/>
+                <circle cx="120" cy="62" r="14" fill="#0F172A"/>
+                <path d="M72 118 C72 64, 168 64, 168 118 Z" fill="#1E293B"/>
+                <rect x="70" y="106" width="100" height="16" rx="8" fill="#334155"/>
+                <circle cx="102" cy="140" r="4.5" fill="#0F172A"/><circle cx="138" cy="140" r="4.5" fill="#0F172A"/>
+                <path d="M108 162 Q120 170 132 162" fill="none" stroke="#7C2D12" stroke-width="3.5" stroke-linecap="round"/>
+            </svg>`
+        },
+        {
+            id: 'art_leather_cool', cat: 'স্টাইলিশ', label: 'লেদার জ্যাকেট',
+            svg: `<svg viewBox="0 0 240 280" class="w-full h-full object-cover block" xmlns="http://www.w3.org/2000/svg">
+                <defs><linearGradient id="g14" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FEF2F2"/><stop offset="100%" stop-color="#FECDD3"/></linearGradient></defs>
+                <rect width="240" height="280" fill="url(#g14)"/>
+                <path d="M32 280 C44 204, 196 204, 208 280 Z" fill="#18181B"/>
+                <polygon points="94,208 120,256 146,208" fill="#FFF"/>
+                <ellipse cx="120" cy="130" rx="45" ry="50" fill="#E8B88A"/>
+                <path d="M74 114 C78 60, 164 60, 166 114 C146 88, 94 88, 74 114 Z" fill="#18181B"/>
+                <rect x="82" y="120" width="32" height="18" rx="5" fill="#09090B"/>
+                <rect x="126" y="120" width="32" height="18" rx="5" fill="#09090B"/>
+                <line x1="114" y1="128" x2="126" y2="128" stroke="#09090B" stroke-width="4"/>
+                <path d="M106 156 Q120 164 134 154" fill="none" stroke="#7C2D12" stroke-width="3.5" stroke-linecap="round"/>
+            </svg>`
+        },
+        {
+            id: 'art_flower_garden', cat: 'পোর্ট্রেট', label: 'ফুলের বাগান',
+            svg: `<svg viewBox="0 0 240 280" class="w-full h-full object-cover block" xmlns="http://www.w3.org/2000/svg">
+                <defs><linearGradient id="g15" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ECFCCB"/><stop offset="100%" stop-color="#BBF7D0"/></linearGradient></defs>
+                <rect width="240" height="280" fill="url(#g15)"/>
+                <circle cx="44" cy="56" r="12" fill="#FB7185"/><circle cx="196" cy="70" r="14" fill="#FACC15"/><circle cx="188" cy="210" r="12" fill="#F472B6"/>
+                <path d="M60 132 C60 58, 180 58, 180 132 L188 230 C150 242, 90 242, 52 230 Z" fill="#292524"/>
+                <path d="M38 280 C48 210, 192 210, 202 280 Z" fill="#10B981"/>
+                <ellipse cx="120" cy="130" rx="45" ry="50" fill="#F6D2AD"/>
+                <path d="M75 112 C90 74, 150 74, 165 112 C142 96, 98 96, 75 112 Z" fill="#292524"/>
+                <circle cx="101" cy="132" r="4.8" fill="#1F1A2C"/><circle cx="139" cy="132" r="4.8" fill="#1F1A2C"/>
+                <path d="M106 155 Q120 166 134 155" fill="none" stroke="#881337" stroke-width="3.8" stroke-linecap="round"/>
+            </svg>`
+        },
+        {
+            id: 'art_minimal_line', cat: 'অ্যানিমে/আর্ট', label: 'মিনিমাল আর্ট',
+            svg: `<svg viewBox="0 0 240 280" class="w-full h-full object-cover block" xmlns="http://www.w3.org/2000/svg">
+                <rect width="240" height="280" fill="#FAF5FF"/>
+                <circle cx="145" cy="115" r="56" fill="#F3E8FF"/>
+                <circle cx="88" cy="195" r="44" fill="#FFE4E6"/>
+                <ellipse cx="120" cy="128" rx="42" ry="50" fill="none" stroke="#1F1A2C" stroke-width="4.5"/>
+                <path d="M78 112 C94 74, 146 74, 162 112" fill="none" stroke="#1F1A2C" stroke-width="4.5" stroke-linecap="round"/>
+                <path d="M96 128 Q103 122 110 128 M130 128 Q137 122 144 128" fill="none" stroke="#1F1A2C" stroke-width="4" stroke-linecap="round"/>
+                <path d="M108 152 Q120 162 132 152" fill="none" stroke="#FF4B72" stroke-width="4.5" stroke-linecap="round"/>
+                <path d="M52 280 C62 210, 178 210, 188 280" fill="none" stroke="#1F1A2C" stroke-width="4.5"/>
+            </svg>`
+        },
+        {
+            id: 'art_cricket_jersey', cat: 'লাইফস্টাইল', label: 'ক্রিকেট লাভার',
+            svg: `<svg viewBox="0 0 240 280" class="w-full h-full object-cover block" xmlns="http://www.w3.org/2000/svg">
+                <defs><linearGradient id="g17" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#DCFCE7"/><stop offset="100%" stop-color="#86EFAC"/></linearGradient></defs>
+                <rect width="240" height="280" fill="url(#g17)"/>
+                <circle cx="188" cy="64" r="20" fill="#DC2626"/>
+                <path d="M174 52 Q188 64 202 76" fill="none" stroke="#FFF" stroke-width="2.5" stroke-dasharray="4 3"/>
+                <path d="M36 280 C46 206, 194 206, 204 280 Z" fill="#15803D"/>
+                <rect x="92" y="232" width="56" height="16" rx="4" fill="#DC2626"/>
+                <ellipse cx="120" cy="130" rx="45" ry="50" fill="#DDA77B"/>
+                <path d="M74 114 C78 66, 162 66, 166 114 C144 92, 96 92, 74 114 Z" fill="#18181B"/>
+                <circle cx="101" cy="132" r="4.5" fill="#18181B"/><circle cx="139" cy="132" r="4.5" fill="#18181B"/>
+                <path d="M106 154 Q120 166 134 154" fill="none" stroke="#7C2D12" stroke-width="3.8" stroke-linecap="round"/>
+            </svg>`
+        },
+        {
+            id: 'art_rainy_umbrella', cat: 'লাইফস্টাইল', label: 'বৃষ্টি ও ছাতা',
+            svg: `<svg viewBox="0 0 240 280" class="w-full h-full object-cover block" xmlns="http://www.w3.org/2000/svg">
+                <defs><linearGradient id="g18" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#64748B"/><stop offset="100%" stop-color="#CBD5E1"/></linearGradient></defs>
+                <rect width="240" height="280" fill="url(#g18)"/>
+                <path d="M32 104 C52 38, 188 38, 208 104 Z" fill="#F43F5E"/>
+                <line x1="120" y1="104" x2="120" y2="265" stroke="#1E293B" stroke-width="4"/>
+                <path d="M44 280 C56 214, 184 214, 196 280 Z" fill="#F59E0B"/>
+                <ellipse cx="120" cy="144" rx="42" ry="46" fill="#F5CFA0"/>
+                <path d="M78 132 C88 94, 152 94, 162 132 C142 116, 98 116, 78 132 Z" fill="#1E293B"/>
+                <circle cx="103" cy="146" r="4.2" fill="#1E293B"/><circle cx="137" cy="146" r="4.2" fill="#1E293B"/>
+                <path d="M109 166 Q120 174 131 166" fill="none" stroke="#881337" stroke-width="3.5" stroke-linecap="round"/>
+            </svg>`
+        },
+        {
+            id: 'art_foodie_burger', cat: 'ক্যাজুয়াল', label: 'ফুডি ভাইব',
+            svg: `<svg viewBox="0 0 240 280" class="w-full h-full object-cover block" xmlns="http://www.w3.org/2000/svg">
+                <defs><linearGradient id="g19" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFEDD5"/><stop offset="100%" stop-color="#FDE047"/></linearGradient></defs>
+                <rect width="240" height="280" fill="url(#g19)"/>
+                <path d="M36 280 C46 210, 194 210, 204 280 Z" fill="#EA580C"/>
+                <ellipse cx="120" cy="128" rx="46" ry="50" fill="#F3C69F"/>
+                <path d="M74 114 C78 66, 162 66, 166 114 C144 92, 96 92, 74 114 Z" fill="#292524"/>
+                <circle cx="101" cy="130" r="4.5" fill="#1F1A2C"/><circle cx="139" cy="130" r="4.5" fill="#1F1A2C"/>
+                <path d="M104 152 Q120 168 136 152" fill="#FFF" stroke="#7C2D12" stroke-width="3"/>
+                <path d="M150 236 C150 218, 204 218, 204 236 Z" fill="#D97706"/>
+                <rect x="148" y="236" width="58" height="8" rx="4" fill="#22C55E"/>
+                <rect x="148" y="244" width="58" height="10" rx="4" fill="#78350F"/>
+                <rect x="150" y="254" width="54" height="10" rx="5" fill="#D97706"/>
+            </svg>`
+        },
+        {
+            id: 'art_anime_lavender', cat: 'অ্যানিমে/আর্ট', label: 'ল্যাভেন্ডার অ্যানিমে',
+            svg: `<svg viewBox="0 0 240 280" class="w-full h-full object-cover block" xmlns="http://www.w3.org/2000/svg">
+                <defs><linearGradient id="g20" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#E9D5FF"/><stop offset="100%" stop-color="#C4B5FD"/></linearGradient></defs>
+                <rect width="240" height="280" fill="url(#g20)"/>
+                <path d="M56 130 C56 54, 184 54, 184 130 L194 236 C152 248, 88 248, 46 236 Z" fill="#581C87"/>
+                <path d="M36 280 C46 210, 194 210, 204 280 Z" fill="#7C3AED"/>
+                <ellipse cx="120" cy="132" rx="44" ry="50" fill="#FDE4CE"/>
+                <path d="M74 114 C92 70, 148 70, 166 114 L152 124 L138 106 L120 126 L102 106 L88 124 Z" fill="#581C87"/>
+                <ellipse cx="101" cy="136" rx="6" ry="8" fill="#581C87"/><ellipse cx="139" cy="136" rx="6" ry="8" fill="#581C87"/>
+                <circle cx="103" cy="133" r="2.2" fill="#FFF"/><circle cx="141" cy="133" r="2.2" fill="#FFF"/>
+                <path d="M111 160 Q120 167 129 160" fill="none" stroke="#9D174D" stroke-width="3.5" stroke-linecap="round"/>
+            </svg>`
+        }
+    ];
+
+    const AVATAR_CATEGORIES = ['সব', 'পোর্ট্রেট', 'অ্যানিমে/আর্ট', 'স্টাইলিশ', 'ক্যাজুয়াল', 'লাইফস্টাইল'];
+
+    function renderProfileVisual(user) {
+        if (user && user.photoDataUrl && typeof user.photoDataUrl === 'string' && user.photoDataUrl.startsWith('data:image/')) {
+            return `<img src="${user.photoDataUrl}" alt="${esc(user.name || '')}" class="w-full h-full object-cover block" />`;
+        }
+        const styleId = user?.avatarId || 'art_cafe_girl';
+        const found = ARTWORK_CATALOG.find(a => a.id === styleId) || ARTWORK_CATALOG[0];
+        return found.svg;
+    }
+
+    // ==================== 16 BANGLADESHI AI PERSONAS (10 ONLINE, 6 STRICTLY OFFLINE) ====================
+    const COMPANIONS = [
+        { uid: 'bot_tasnim', alapId: 'ALAP-1001', name: 'তাসনিম জাহান', age: 22, gender: 'নারী', city: 'ঢাকা', bio: 'ভার্সিটির ক্লাস আর বৃষ্টির দিনে কফি নিয়েই দিন কাটে', interests: ['কফি', 'বই পড়া', 'গান'], online: true, lastSeenText: 'অনলাইন', avatarId: 'art_cafe_girl', cardHeight: 'h-60', isReal: false },
+        { uid: 'bot_arif', alapId: 'ALAP-1002', name: 'আরিফুর রহমান', age: 26, gender: 'পুরুষ', city: 'ঢাকা', bio: 'অফিস শেষে টং-এর চা আর উইকেন্ডে পাহাড়ে ঘুরতে ভালোবাসি', interests: ['ভ্রমণ', 'ফটোগ্রাফি', 'কফি'], online: true, lastSeenText: 'অনলাইন', avatarId: 'art_mountain_guy', cardHeight: 'h-48', isReal: false },
+        { uid: 'bot_mehjabin', alapId: 'ALAP-1003', name: 'মেহজাবিন চৌধুরী', age: 23, gender: 'নারী', city: 'চট্টগ্রাম', bio: 'পাহাড় আর সমুদ্রের শহরের মেয়ে, স্ট্রিট ফুড খুব প্রিয়', interests: ['গান', 'ভ্রমণ', 'রান্না'], online: true, lastSeenText: 'অনলাইন', avatarId: 'art_hijab_pastel', cardHeight: 'h-64', isReal: false },
+        { uid: 'bot_rafi', alapId: 'ALAP-1004', name: 'রাফি আহমেদ', age: 25, gender: 'পুরুষ', city: 'সিলেট', bio: 'রাত জেগে গান শোনা আর গেমিং আমার প্রিয়', interests: ['গান', 'গেমিং', 'কফি'], online: true, lastSeenText: 'অনলাইন', avatarId: 'art_neon_night', cardHeight: 'h-44', isReal: false },
+        { uid: 'bot_nusrat', alapId: 'ALAP-1005', name: 'নুসরাত ইসলাম', age: 21, gender: 'নারী', city: 'রাজশাহী', bio: 'ছবি আঁকতে আর পুরনো বাংলা সিনেমা দেখতে ভালো লাগে', interests: ['আর্ট', 'সিনেমা', 'বই পড়া'], online: true, lastSeenText: 'অনলাইন', avatarId: 'art_saree_artistic', cardHeight: 'h-56', isReal: false },
+        { uid: 'bot_tanvir', alapId: 'ALAP-1006', name: 'তানভীর হাসান', age: 27, gender: 'পুরুষ', city: 'চট্টগ্রাম', bio: 'ক্রিকেট পাগল! কাজ শেষে হালকা আড্ডা পছন্দ করি', interests: ['ক্রিকেট', 'কফি', 'সিনেমা'], online: true, lastSeenText: 'অনলাইন', avatarId: 'art_cricket_jersey', cardHeight: 'h-48', isReal: false },
+        { uid: 'bot_sadia', alapId: 'ALAP-1007', name: 'সাদিয়া আক্তার', age: 24, gender: 'নারী', city: 'সিলেট', bio: 'বই, বৃষ্টি আর চা বাগান। মন খুলে গল্প করার বন্ধু খুঁজছি', interests: ['বই পড়া', 'গান', 'ভ্রমণ'], online: true, lastSeenText: 'অনলাইন', avatarId: 'art_bookworm_cozy', cardHeight: 'h-60', isReal: false },
+        { uid: 'bot_sakib', alapId: 'ALAP-1008', name: 'সাকিব মাহমুদ', age: 28, gender: 'পুরুষ', city: 'খুলনা', bio: 'নতুন রেসিপি রান্না করতে আর সিনেমা দেখতে ভালোবাসি', interests: ['রান্না', 'সিনেমা', 'ক্রিকেট'], online: true, lastSeenText: 'অনলাইন', avatarId: 'art_foodie_burger', cardHeight: 'h-44', isReal: false },
+        { uid: 'bot_jerin', alapId: 'ALAP-1009', name: 'জেরিন তাসনিম', age: 20, gender: 'নারী', city: 'ঢাকা', bio: 'ক্যাম্পাস লাইফ, ফটোগ্রাফি আর ফুচকা! বোর লাগলে আড্ডা দেই', interests: ['ফটোগ্রাফি', 'কফি', 'ভ্রমণ'], online: true, lastSeenText: 'অনলাইন', avatarId: 'art_polaroid_pink', cardHeight: 'h-56', isReal: false },
+        { uid: 'bot_emon', alapId: 'ALAP-1010', name: 'ইমন হোসেন', age: 26, gender: 'পুরুষ', city: 'ময়মনসিংহ', bio: 'কাজের চাপের বাইরে একটু পজিটিভ আড্ডা আর ভ্রমণ পছন্দ করি', interests: ['ভ্রমণ', 'ক্রিকেট', 'কফি'], online: true, lastSeenText: 'অনলাইন', avatarId: 'art_panjabi_festive', cardHeight: 'h-48', isReal: false },
+
+        // STRICTLY OFFLINE PROFILES (NEVER SHOW TYPING DOTS, NEVER REPLY)
+        { uid: 'bot_nafis', alapId: 'ALAP-1011', name: 'নাফিস ইকবাল', age: 24, gender: 'পুরুষ', city: 'রাজশাহী', bio: 'রাত জাগা গেমার আর বইয়ের পোকা', interests: ['গেমিং', 'বই পড়া', 'কফি'], online: false, lastSeenText: '৪৫ মিনিট আগে', avatarId: 'art_rooftop_chill', cardHeight: 'h-52', isReal: false },
+        { uid: 'bot_fariha', alapId: 'ALAP-1012', name: 'ফারিহা রহমান', age: 25, gender: 'নারী', city: 'বরিশাল', bio: 'নদীর পাড়ে বিকেল কাটাতে আর গান শুনতে ভালোবাসি', interests: ['গান', 'রান্না', 'বই পড়া'], online: false, lastSeenText: '২ ঘণ্টা আগে', avatarId: 'art_flower_garden', cardHeight: 'h-60', isReal: false },
+        { uid: 'bot_lamia', alapId: 'ALAP-1013', name: 'লামিয়া সুলতানা', age: 22, gender: 'নারী', city: 'রংপুর', bio: 'কে-ড্রামা আর সিনেমার ভক্ত, নতুন বন্ধু বানাতে ভালো লাগে', interests: ['সিনেমা', 'গান', 'আর্ট'], online: false, lastSeenText: '১ ঘণ্টা আগে', avatarId: 'art_anime_lavender', cardHeight: 'h-48', isReal: false },
+        { uid: 'bot_mahir', alapId: 'ALAP-1014', name: 'মাহির শাহরিয়ার', age: 23, gender: 'পুরুষ', city: 'ঢাকা', bio: 'ডিজাইনার, গেমিং আর ফটোগ্রাফি নিয়ে থাকি', interests: ['গেমিং', 'আর্ট', 'ফটোগ্রাফি'], online: false, lastSeenText: '৩ ঘণ্টা আগে', avatarId: 'art_cap_hoodie', cardHeight: 'h-52', isReal: false },
+        { uid: 'bot_raisa', alapId: 'ALAP-1015', name: 'রাইসা মনি', age: 24, gender: 'নারী', city: 'খুলনা', bio: 'ঘুরে বেড়ানো আর ছবি তোলা আমার শখ', interests: ['ভ্রমণ', 'ফটোগ্রাফি', 'কফি'], online: false, lastSeenText: 'গতকাল', avatarId: 'art_rainy_umbrella', cardHeight: 'h-60', isReal: false },
+        { uid: 'bot_ohona', alapId: 'ALAP-1016', name: 'অহনা আহমেদ', age: 21, gender: 'নারী', city: 'বরিশাল', bio: 'ভালো গান আর এক কাপ চা হলেই জীবন সুন্দর', interests: ['গান', 'বই পড়া', 'ভ্রমণ'], online: false, lastSeenText: '৫ ঘণ্টা আগে', avatarId: 'art_sunset_silhouette', cardHeight: 'h-44', isReal: false }
+    ];
+
+    const INITIAL_OPEN_MESSAGES = [
+        { id: 'op_1', senderUid: 'bot_tasnim', senderName: 'তাসনিম জাহান', avatarId: 'art_cafe_girl', text: 'হ্যালো সবাই আজকে কার দিন কেমন যাচ্ছে', createdAt: Date.now() - 360000 },
+        { id: 'op_2', senderUid: 'bot_arif', senderName: 'আরিফুর রহমান', avatarId: 'art_mountain_guy', text: 'ভালোই তবে ঢাকার জ্যামে বসে বসে বোর হচ্ছি 😅', createdAt: Date.now() - 250000 },
+        { id: 'op_3', senderUid: 'bot_mehjabin', senderName: 'মেহজাবিন চৌধুরী', avatarId: 'art_hijab_pastel', text: 'চট্টগ্রাম থেকে হাই সবাইকে এক কাপ চা হলে মন্দ হতো না ☕', createdAt: Date.now() - 140000 }
+    ];
+
+    // ==================== APP STATE ====================
+    let db = null;
+    let auth = null;
+    let isFirebaseLive = false;
+
+    let myUid = localStorage.getItem('alap_uid_v7') || ('u_' + Math.random().toString(36).slice(2, 10));
+    localStorage.setItem('alap_uid_v7', myUid);
+
+    function deterministicAlapId(uid) {
+        let hash = 0;
+        const s = String(uid || 'default');
+        for (let i = 0; i < s.length; i++) {
+            hash = ((hash << 5) - hash) + s.charCodeAt(i);
+            hash |= 0;
+        }
+        return `ALAP-${2000 + (Math.abs(hash) % 8000)}`;
+    }
+
+    function generateFreshAlapId() {
+        return `ALAP-${Math.floor(2000 + Math.random() * 8000)}`;
+    }
+
+    let myProfile = JSON.parse(localStorage.getItem('alap_profile_v7') || 'null');
+    if (myProfile && !myProfile.alapId) {
+        myProfile.alapId = myProfile.code || generateFreshAlapId();
+        localStorage.setItem('alap_profile_v7', JSON.stringify(myProfile));
+    }
+
+    let usersMap = {};
+    let openMessages = [...INITIAL_OPEN_MESSAGES];
+    let chatsMap = JSON.parse(localStorage.getItem('alap_chats_v7') || '{}');
+    let unreadMap = {};
+    let likedUids = JSON.parse(localStorage.getItem('alap_likes_v7') || '[]');
+    let blockedUids = JSON.parse(localStorage.getItem('alap_blocked_v7') || '[]');
+
+    // Typing & Debounce States
+    let dmPartnerTyping = false;
+    let openChatTypers = {};
+    let botOpenTypingName = null;
+    let dmTypingTimeout = null;
+    let lastDmTypingSent = 0;
+    let openTypingTimeout = null;
+    let lastOpenTypingSent = 0;
+    let botReplyDebounceTimers = {}; // partnerId -> timeoutId
+    let apiUnavailableToastShown = false;
+
+    let activeTab = 'discover';
+    let activePartnerId = null;
+    let activeChatUnsub = null;
+    let activeTypingUnsub = null;
+    let mainFilter = 'all';
+    let searchQuery = '';
+    let activeQuickChip = '';
+
+    // Profile modal state
+    let setupSelectedAvatarId = 'art_cafe_girl';
+    let setupPhotoDataUrl = '';
+    let setupAvatarCat = 'সব';
+    let setupSelectedInterests = ['কফি', 'ভ্রমণ'];
+
+    // Hidden 5-tap logo state
+    let logoTapCount = 0;
+    let logoTapTimer = null;
+
+    // ==================== HELPERS ====================
+    function esc(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function toBn(n) {
+        const d = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+        return String(n).replace(/\d/g, x => d[x]);
+    }
+    function formatTime(ts) {
+        if (!ts) return '';
+        const ms = typeof ts === 'number' ? ts : (ts.toMillis ? ts.toMillis() : Date.now());
+        return new Date(ms).toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' });
+    }
+    function highlightMatch(text, q) {
+        const safe = esc(text);
+        if (!q) return safe;
+        const cleanQ = q.replace(/^#/, '').trim();
+        if (!cleanQ) return safe;
+        const escapedQ = cleanQ.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        return safe.replace(new RegExp(`(${escapedQ})`, 'gi'), '<span class="search-hl">$1</span>');
+    }
+    function scrollBottom(id) {
+        const el = document.getElementById(id);
+        if (el) setTimeout(() => { el.scrollTop = el.scrollHeight; }, 35);
+    }
+    function showToast(msg, type = 'info', onClick = null) {
+        const box = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        const styles = {
+            info: 'bg-ink text-white',
+            love: 'bg-alap-grad text-white',
+            success: 'bg-emerald-600 text-white'
+        };
+        el.className = `${styles[type] || styles.info} px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2 pointer-events-auto animate-fade-in ${onClick ? 'cursor-pointer' : ''}`;
+        el.innerHTML = `<span class="leading-snug">${esc(msg)}</span>`;
+        if (onClick) el.onclick = () => { onClick(); el.remove(); };
+        box.appendChild(el);
+        setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 3600);
+    }
+    function saveLocalChats() {
+        try { localStorage.setItem('alap_chats_v7', JSON.stringify(chatsMap)); } catch (e) {}
+    }
+
+    window.copyAlapId = (code) => {
+        if (!code) return;
+        const ta = document.createElement('textarea');
+        ta.value = code;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+        showToast(`আইডি কপি হয়েছে! (${code})`, 'success');
+    };
+
+    function normalizeCodeQuery(raw) {
+        const clean = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (/^ALAP\d{4}$/.test(clean)) return `ALAP-${clean.slice(4)}`;
+        if (/^\d{4}$/.test(clean)) return `ALAP-${clean}`;
+        return null;
+    }
+
+    // ==================== REAL GEMINI AI ENGINE (DUAL-MODE + EXPONENTIAL BACKOFF) ====================
+    async function fetchWithBackoff(url, options, maxRetries = 3) {
+        let delay = 1000;
+        for (let attempt = 0; attempt <= maxRetries; attempt++) {
+            try {
+                const res = await fetch(url, options);
+                if (res.status === 429 || res.status >= 500) {
+                    if (attempt < maxRetries) {
+                        await new Promise(r => setTimeout(r, delay));
+                        delay *= 2;
+                        continue;
+                    }
+                }
+                return res;
+            } catch (err) {
+                if (attempt < maxRetries) {
+                    await new Promise(r => setTimeout(r, delay));
+                    delay *= 2;
+                    continue;
+                }
+                throw err;
+            }
+        }
+    }
+
+    function buildBotSystemPrompt(bot, user) {
+        const userName = user?.name || 'বন্ধু';
+        const userCity = user?.city || 'বাংলাদেশ';
+        return `তুমি "${bot.name}", বয়স ${bot.age}, শহর ${bot.city}, লিঙ্গ ${bot.gender}।
+তোমার বায়ো: ${bot.bio}। তোমার আগ্রহ: ${(bot.interests || []).join(', ')}।
+তুমি "${userName}" (শহর: ${userCity})-এর সাথে বাংলাদেশের একটি সোশ্যাল চ্যাট অ্যাপে (আলাপ) কথা বলছো।
+
+কথা বলার নিয়ম (খুব জরুরি):
+- একদম সাধারণ তরুণ বাংলাদেশি মানুষের মতো Messenger/WhatsApp-এ টেক্সট করার ঢঙে কথা বলো।
+- বাংলা এবং বাংলিশ (যেমন: "ami ki salam disi", "tomar basa kothy?", "ki koro") দুটোই সঠিকভাবে অর্থ বুঝে উত্তর দাও। কখনো "hi" বললে সালামের উত্তর দেবে না, বা সরাসরি প্রশ্ন করলে এড়িয়ে যাবে না।
+- উত্তর খুব ছোট রাখো (১-২ ছোট লাইন)। বইয়ের সাধু বা খুব ফর্মাল বাংলা এবং ফর্মাল দাঁড়ি (।) ব্যবহার কোরো না।
+- ইউজার যা বলবে বা জিজ্ঞেস করবে সেটার সাথে মানানসই মানুষের মতো রিঅ্যাক্ট করো (মজা করলে হাসো, বিরক্ত হলে বা রাগ করলে স্বাভাবিক মানুষের মতো উত্তর দাও, যেমন "আরে না রে 😅", "হুম বুঝছি", "ধুর কি যে বলো")।
+- কখনো নিজেকে AI বা বট বলবে না।
+- চাইলে স্বাভাবিক কথার মতো ২টি ছোট বাবলে ভেঙে উত্তর দিতে পারো, মাঝখানে "||" দিয়ে (যেমন: আরে না এমনিই 😅 || তুমি কি করছো এখন?)। সবসময় ২টা দিতে হবে না।`;
+    }
+
+    async function callGeminiForBot(bot, historyMessages) {
+        const systemPrompt = buildBotSystemPrompt(bot, myProfile);
+        const cleanHistory = historyMessages.slice(-12).map(m => ({
+            role: m.senderId === myUid ? 'user' : 'model',
+            parts: [{ text: String(m.text || '').slice(0, 350) }]
+        }));
+
+        // Ensure contents starts with user role and isn't empty
+        while (cleanHistory.length && cleanHistory[0].role !== 'user') {
+            cleanHistory.shift();
+        }
+        if (!cleanHistory.length) return null;
+
+        const payload = {
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents: cleanHistory,
+            generationConfig: {
+                temperature: 0.9,
+                maxOutputTokens: 160
+            }
+        };
+
+        const localKey = (localStorage.getItem('alap_gemini_key') || '').trim();
+        const selectedModel = localStorage.getItem('alap_gemini_model') || 'gemini-3.5-flash-lite';
+        const isNetlifyOrExternal = window.location.hostname.includes('netlify.app') || (window.location.protocol.startsWith('http') && !window.location.hostname.includes('googleusercontent') && !window.location.hostname.includes('webcontainer'));
+
+        // Mode 1: Owner-supplied Free AI Studio Key in localStorage
+        if (localKey) {
+            const modelsToTry = [selectedModel, 'gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3-flash-preview'].filter((v, i, a) => a.indexOf(v) === i);
+            for (const model of modelsToTry) {
+                try {
+                    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+                    const res = await fetchWithBackoff(url, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'x-goog-api-key': localKey
+                        },
+                        body: JSON.stringify(payload)
+                    }, 2);
+                    if (res.status === 404 || res.status === 429) continue;
+                    const data = await res.json();
+                    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (text) return parseAiBubbles(text);
+                } catch (e) {}
+            }
+            return null;
+        }
+
+        // Mode 2: External host (e.g., Netlify) without local key -> try /api/chat first
+        if (isNetlifyOrExternal) {
+            try {
+                const res = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        bot: { name: bot.name, age: bot.age, city: bot.city, gender: bot.gender, bio: bot.bio, interests: bot.interests },
+                        user: { name: myProfile?.name || 'বন্ধু', city: myProfile?.city || 'ঢাকা' },
+                        history: historyMessages.slice(-12).map(m => ({ sender: m.senderId === myUid ? 'me' : 'bot', text: m.text }))
+                    })
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (Array.isArray(data.replies) && data.replies.length) return data.replies;
+                }
+            } catch (e) {}
+        }
+
+        // Mode 3: Gemini Canvas Runtime (automatically injects apiKey)
+        try {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+            const res = await fetchWithBackoff(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            }, 2);
+            if (res.ok) {
+                const data = await res.json();
+                const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (text) return parseAiBubbles(text);
+            }
+        } catch (e) {}
+
+        return null;
+    }
+
+    function parseAiBubbles(rawText) {
+        return String(rawText || '')
+            .replace(/^["']|["']$/g, '')
+            .split('||')
+            .map(s => s.trim())
+            .filter(Boolean)
+            .slice(0, 2);
+    }
+
+    // ==================== HIDDEN OWNER AI CONTROL PANEL (5-TAP LOGO) ====================
+    function setupHiddenOwnerTrigger() {
+        const logo = document.getElementById('brandLogoArea');
+        logo.addEventListener('click', () => {
+            logoTapCount++;
+            clearTimeout(logoTapTimer);
+            if (logoTapCount >= 5) {
+                logoTapCount = 0;
+                openOwnerAiModal();
+            } else {
+                logoTapTimer = setTimeout(() => {
+                    if (logoTapCount < 5) switchTab('discover');
+                    logoTapCount = 0;
+                }, 3000);
+            }
+        });
+    }
+
+    function openOwnerAiModal() {
+        document.getElementById('ownerGeminiKeyInput').value = localStorage.getItem('alap_gemini_key') || '';
+        document.getElementById('ownerGeminiModelSelect').value = localStorage.getItem('alap_gemini_model') || 'gemini-3.5-flash-lite';
+        document.getElementById('ownerTestResult').classList.add('hidden');
+        document.getElementById('ownerAiModal').classList.remove('hidden');
+    }
+
+    window.closeOwnerAiModal = () => {
+        document.getElementById('ownerAiModal').classList.add('hidden');
+    };
+
+    window.saveOwnerGeminiSettings = () => {
+        const key = document.getElementById('ownerGeminiKeyInput').value.trim();
+        const model = document.getElementById('ownerGeminiModelSelect').value;
+        if (key) localStorage.setItem('alap_gemini_key', key);
+        else localStorage.removeItem('alap_gemini_key');
+        localStorage.setItem('alap_gemini_model', model);
+        apiUnavailableToastShown = false;
+        showToast('AI সেটিংস সেভ হয়েছে! ✅', 'success');
+        closeOwnerAiModal();
+    };
+
+    window.clearOwnerGeminiKey = () => {
+        localStorage.removeItem('alap_gemini_key');
+        document.getElementById('ownerGeminiKeyInput').value = '';
+        document.getElementById('ownerTestResult').classList.add('hidden');
+        showToast('API Key মুছে ফেলা হয়েছে', 'info');
+    };
+
+    window.testOwnerGeminiKey = async () => {
+        const key = document.getElementById('ownerGeminiKeyInput').value.trim();
+        const model = document.getElementById('ownerGeminiModelSelect').value;
+        const resBox = document.getElementById('ownerTestResult');
+        const btn = document.getElementById('ownerTestBtn');
+
+        if (!key) {
+            resBox.className = 'text-xs font-semibold p-3 rounded-xl border bg-amber-50 border-amber-200 text-amber-700';
+            resBox.textContent = 'আগে আপনার Free Gemini API Key পেস্ট করুন।';
+            resBox.classList.remove('hidden');
+            return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = 'টেস্ট হচ্ছে...';
+        resBox.classList.add('hidden');
+
+        try {
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'x-goog-api-key': key
+                },
+                body: JSON.stringify({
+                    contents: [{ role: 'user', parts: [{ text: 'হাই, সংক্ষেপে বলো কানেকশন ঠিক আছে।' }] }],
+                    generationConfig: { maxOutputTokens: 30 }
+                })
+            });
+            const data = await res.json();
+            const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (res.ok && reply) {
+                resBox.className = 'text-xs font-semibold p-3 rounded-xl border bg-emerald-50 border-emerald-200 text-emerald-700';
+                resBox.textContent = `✅ কানেকশন সফল! (${model}): "${reply.trim()}"`;
+            } else {
+                const errMsg = data?.error?.message || `HTTP ${res.status}`;
+                resBox.className = 'text-xs font-semibold p-3 rounded-xl border bg-red-50 border-red-200 text-red-600';
+                resBox.textContent = `❌ সমস্যা: ${errMsg}`;
+            }
+        } catch (err) {
+            resBox.className = 'text-xs font-semibold p-3 rounded-xl border bg-red-50 border-red-200 text-red-600';
+            resBox.textContent = '❌ নেটওয়ার্ক সমস্যা, আবার চেষ্টা করুন।';
+        }
+        resBox.classList.remove('hidden');
+        btn.disabled = false;
+        btn.textContent = 'কানেকশন টেস্ট করুন';
+    };
+
+    // ==================== INITIALIZATION & FIREBASE ====================
+    async function initApp() {
+        COMPANIONS.forEach(c => { usersMap[c.uid] = { ...c }; });
+
+        setupHiddenOwnerTrigger();
+        buildSetupModalUI();
+        buildQuickSearchChips();
+        buildEmojiBars();
+        bindEvents();
+
+        try {
+            const app = initializeApp(firebaseConfig);
+            auth = getAuth(app);
+            db = getFirestore(app);
+            const cred = await signInAnonymously(auth);
+            myUid = cred.user.uid;
+            localStorage.setItem('alap_uid_v7', myUid);
+            if (myProfile) myProfile.uid = myUid;
+            isFirebaseLive = true;
+            setLiveBadge(true);
+            attachFirebaseListeners();
+            startPresenceHeartbeat();
+        } catch (err) {
+            isFirebaseLive = false;
+            setLiveBadge(false);
+        }
+
+        if (myProfile && myProfile.name) {
+            updateMyProfileUI();
+            syncMyProfileToFirebase(true);
+        } else {
+            openEditProfileModal(false);
+        }
+
+        renderDiscover();
+        renderOpenChat();
+        renderChatThreads();
+        renderProfileTab();
+    }
+
+    function setLiveBadge(live) {
+        const badge = document.getElementById('liveBadge');
+        const text = document.getElementById('liveBadgeText');
+        if (live) {
+            badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold flex items-center gap-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200/80';
+            text.textContent = 'লাইভ অনলাইন';
+        } else {
+            badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold flex items-center gap-1.5 bg-rose-50 text-coral-600 border border-rose-200/80';
+            text.textContent = 'অনলাইন';
+        }
+    }
+
+    function normalizeFirestoreUser(docId, data) {
+        if (!data || !data.name) return null;
+        const lastMs = typeof data.lastSeen === 'number'
+            ? data.lastSeen
+            : (data.lastSeen?.toMillis ? data.lastSeen.toMillis() : 0);
+        const isOnlineNow = data.online === true && (lastMs === 0 || (Date.now() - lastMs) < 300000);
+        const alapId = data.alapId || data.code || deterministicAlapId(docId);
+
+        let avatarId = data.avatarId || data.avatarStyle;
+        if (!avatarId || !ARTWORK_CATALOG.some(a => a.id === avatarId)) {
+            const idx = Math.abs(docId.charCodeAt(0) || 0) % ARTWORK_CATALOG.length;
+            avatarId = ARTWORK_CATALOG[idx].id;
+        }
+
+        const heights = ['h-52', 'h-60', 'h-48', 'h-56'];
+        const cardHeight = heights[Math.abs(docId.charCodeAt(docId.length - 1) || 0) % heights.length];
+
+        // Normalize legacy gender labels
+        let gender = data.gender || 'পুরুষ';
+        if (gender === 'ছেলে') gender = 'পুরুষ';
+        if (gender === 'মেয়ে') gender = 'নারী';
+
+        return {
+            uid: docId,
+            alapId,
+            name: String(data.name).trim(),
+            age: Number(data.age) || 22,
+            gender,
+            city: data.city || 'ঢাকা',
+            bio: data.bio || 'আলাপে নতুন যুক্ত হয়েছি',
+            interests: Array.isArray(data.interests) && data.interests.length ? data.interests : ['কফি'],
+            avatarId,
+            photoDataUrl: data.photoDataUrl || data.customPhoto || '',
+            online: isOnlineNow,
+            lastSeenText: isOnlineNow ? 'অনলাইন' : 'অফলাইন',
+            cardHeight,
+            isReal: true
+        };
+    }
+
+    function attachFirebaseListeners() {
+        if (!db) return;
+
+        // 1. Real-time Users
+        onSnapshot(collection(db, 'users'), (snap) => {
+            snap.forEach(d => {
+                const normalized = normalizeFirestoreUser(d.id, d.data());
+                if (normalized) usersMap[d.id] = normalized;
+            });
+            renderDiscover();
+            renderChatThreads();
+            if (activePartnerId && usersMap[activePartnerId]) {
+                updateDmHeader(usersMap[activePartnerId]);
+            }
+        }, () => {});
+
+        // 2. Real-time Open Chat
+        const qOpen = query(collection(db, 'open_chat'), orderBy('createdAt', 'asc'), limit(80));
+        onSnapshot(qOpen, (snap) => {
+            const map = new Map();
+            INITIAL_OPEN_MESSAGES.forEach(m => map.set(m.id, m));
+            snap.forEach(d => {
+                const data = d.data();
+                map.set(d.id, {
+                    id: d.id,
+                    senderUid: data.senderUid || data.senderId,
+                    senderName: data.senderName,
+                    avatarId: data.avatarId || data.senderAvatarStyle,
+                    photoDataUrl: data.photoDataUrl || data.senderCustomPhoto || '',
+                    text: data.text,
+                    createdAt: typeof data.createdAt === 'number' ? data.createdAt : (data.createdAt?.toMillis ? data.createdAt.toMillis() : Date.now())
+                });
+            });
+            openMessages = Array.from(map.values()).sort((a, b) => a.createdAt - b.createdAt);
+            renderOpenChat();
+        }, () => {});
+
+        // 3. Real-time Open Chat Typing (typing/open_chat)
+        onSnapshot(doc(db, 'typing', 'open_chat'), (snap) => {
+            const data = snap.data() || {};
+            const now = Date.now();
+            const next = {};
+            Object.entries(data).forEach(([uid, info]) => {
+                if (uid !== myUid && info && info.isTyping && (now - (info.ts || 0)) < 6000) {
+                    next[uid] = { name: info.name || 'কেউ একজন', ts: info.ts };
+                }
+            });
+            openChatTypers = next;
+            renderOpenChatTypingUI();
+        }, () => {});
+
+        // 4. Real-time Incoming Private Chat Threads
+        onSnapshot(collection(db, 'user_chats', myUid, 'threads'), (snap) => {
+            snap.forEach(d => {
+                const data = d.data();
+                const otherUid = d.id;
+                if (!chatsMap[otherUid]) chatsMap[otherUid] = [];
+                const ts = typeof data.updatedAt === 'number' ? data.updatedAt : (data.updatedAt?.toMillis ? data.updatedAt.toMillis() : Date.now());
+                const arr = chatsMap[otherUid];
+                const last = arr[arr.length - 1];
+                if (data.lastSenderId !== myUid && (!last || last.createdAt < ts)) {
+                    if (activeTab !== 'chat' || activePartnerId !== otherUid) {
+                        unreadMap[otherUid] = (unreadMap[otherUid] || 0) + 1;
+                        updateUnreadBadges();
+                        const senderName = usersMap[otherUid]?.name || data.otherName || 'নতুন মেসেজ';
+                        showToast(`${senderName}: ${String(data.lastMessage || '').slice(0, 40)}`, 'info', () => startPrivateChat(otherUid));
+                    }
+                }
+            });
+            renderChatThreads();
+        }, () => {});
+    }
+
+    window.manualRefreshUsers = async () => {
+        const ico = document.getElementById('syncIcon');
+        if (ico) ico.classList.add('animate-dice');
+        if (db && isFirebaseLive) {
+            try {
+                const snap = await getDocs(collection(db, 'users'));
+                let realCount = 0;
+                snap.forEach(d => {
+                    const normalized = normalizeFirestoreUser(d.id, d.data());
+                    if (normalized) {
+                        usersMap[d.id] = normalized;
+                        realCount++;
+                    }
+                });
+                renderDiscover();
+                showToast(`আপডেট হয়েছে! (${toBn(realCount)} জন রিয়েল ইউজার)`, 'success');
+            } catch (e) {
+                showToast('রিফ্রেশ করা হয়েছে', 'info');
+            }
+        } else {
+            renderDiscover();
+            showToast('তালিকা রিফ্রেশ হয়েছে', 'info');
+        }
+        setTimeout(() => { if (ico) ico.classList.remove('animate-dice'); }, 450);
+    };
+
+    async function syncMyProfileToFirebase(online = true) {
+        if (!db || !myProfile) return;
+        try {
+            await setDoc(doc(db, 'users', myUid), {
+                uid: myUid,
+                alapId: myProfile.alapId,
+                code: myProfile.alapId,
+                name: myProfile.name,
+                age: myProfile.age,
+                gender: myProfile.gender,
+                city: myProfile.city,
+                bio: myProfile.bio,
+                interests: myProfile.interests,
+                avatarId: myProfile.avatarId,
+                photoDataUrl: myProfile.photoDataUrl || '',
+                online,
+                lastSeen: Date.now(),
+                isReal: true
+            }, { merge: true });
+        } catch (e) {}
+    }
+
+    function startPresenceHeartbeat() {
+        setInterval(() => {
+            if (myProfile && document.visibilityState === 'visible') syncMyProfileToFirebase(true);
+        }, 30000);
+        document.addEventListener('visibilitychange', () => {
+            if (myProfile) syncMyProfileToFirebase(document.visibilityState === 'visible');
+        });
+        window.addEventListener('pagehide', () => { if (myProfile) syncMyProfileToFirebase(false); });
+        window.addEventListener('beforeunload', () => { if (myProfile) syncMyProfileToFirebase(false); });
+    }
+
+    // ==================== REAL-TIME TYPING BROADCASTERS ====================
+    function broadcastDmTyping(isTyping) {
+        if (!db || !isFirebaseLive || !activePartnerId) return;
+        const partner = usersMap[activePartnerId];
+        if (!partner || !partner.isReal) return;
+        const chatId = [myUid, activePartnerId].sort().join('_');
+        setDoc(doc(db, 'typing', chatId), {
+            [myUid]: { isTyping, ts: Date.now() }
+        }, { merge: true }).catch(() => {});
+    }
+
+    function broadcastOpenChatTyping(isTyping) {
+        if (!db || !isFirebaseLive || !myProfile) return;
+        setDoc(doc(db, 'typing', 'open_chat'), {
+            [myUid]: { name: myProfile.name.split(' ')[0], isTyping, ts: Date.now() }
+        }, { merge: true }).catch(() => {});
+    }
+
+    function renderOpenChatTypingUI() {
+        const box = document.getElementById('openChatTyping');
+        const txt = document.getElementById('openChatTypingText');
+        const names = Object.values(openChatTypers).map(x => x.name);
+        if (botOpenTypingName && !names.includes(botOpenTypingName)) names.push(botOpenTypingName);
+        if (!names.length) {
+            box.classList.add('hidden');
+        } else {
+            txt.textContent = names.length === 1 ? `${names[0]} লিখছে` : `${names.slice(0, 2).join(', ')} লিখছে`;
+            box.classList.remove('hidden');
+        }
+    }
+
+    // ==================== PROFILE SETUP UI ====================
+    function buildSetupModalUI() {
+        renderAvatarCategoryTabs();
+        renderAvatarPickerGrid();
+        updateSetupPreview();
+
+        const intGrid = document.getElementById('setupInterestsGrid');
+        intGrid.innerHTML = ALL_INTERESTS.map(tag => `
+            <button type="button" data-int="${tag}" class="setup-int-btn px-3 py-1 rounded-full text-xs font-semibold border transition-all">${tag}</button>
+        `).join('');
+        intGrid.querySelectorAll('.setup-int-btn').forEach(btn => {
+            btn.onclick = () => {
+                const t = btn.dataset.int;
+                setupSelectedInterests = setupSelectedInterests.includes(t)
+                    ? setupSelectedInterests.filter(x => x !== t)
+                    : [...setupSelectedInterests, t];
+                refreshSetupInterestButtons();
+            };
+        });
+        refreshSetupInterestButtons();
+
+        // Gallery Photo Upload compressed to <80KB JPEG
+        document.getElementById('customPhotoInput').addEventListener('change', (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const size = 200;
+                    canvas.width = size;
+                    canvas.height = size;
+                    const ctx = canvas.getContext('2d');
+                    const minSide = Math.min(img.width, img.height);
+                    const sx = (img.width - minSide) / 2;
+                    const sy = (img.height - minSide) / 2;
+                    ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+                    setupPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.62);
+                    updateSetupPreview();
+                    showToast('ছবি সিলেক্ট হয়েছে! ✨', 'success');
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    window.clearCustomPhoto = () => {
+        setupPhotoDataUrl = '';
+        document.getElementById('customPhotoInput').value = '';
+        updateSetupPreview();
+    };
+
+    function renderAvatarCategoryTabs() {
+        const box = document.getElementById('avatarCategoryTabs');
+        box.innerHTML = AVATAR_CATEGORIES.map(cat => `
+            <button type="button" onclick="selectAvatarCat('${cat}')" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold transition-all ${setupAvatarCat === cat ? 'bg-alap-grad text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-rose-50'}">
+                ${cat}
+            </button>
+        `).join('');
+    }
+
+    window.selectAvatarCat = (cat) => {
+        setupAvatarCat = cat;
+        renderAvatarCategoryTabs();
+        renderAvatarPickerGrid();
+    };
+
+    function renderAvatarPickerGrid() {
+        const grid = document.getElementById('avatarPickerGrid');
+        const list = setupAvatarCat === 'সব' ? ARTWORK_CATALOG : ARTWORK_CATALOG.filter(a => a.cat === setupAvatarCat);
+        grid.innerHTML = list.map(art => {
+            const active = !setupPhotoDataUrl && setupSelectedAvatarId === art.id;
+            return `
+                <button type="button" onclick="pickAvatarStyle('${art.id}')" class="aspect-square rounded-xl overflow-hidden border-2 ${active ? 'border-coral-500 scale-105 shadow-md' : 'border-transparent'} hover:scale-105 transition-all bg-white" title="${art.label}">
+                    ${art.svg}
+                </button>
+            `;
+        }).join('');
+    }
+
+    window.pickAvatarStyle = (id) => {
+        setupSelectedAvatarId = id;
+        setupPhotoDataUrl = '';
+        updateSetupPreview();
+        renderAvatarPickerGrid();
+    };
+
+    function updateSetupPreview() {
+        const preview = document.getElementById('setupAvatarPreview');
+        preview.innerHTML = renderProfileVisual({ avatarId: setupSelectedAvatarId, photoDataUrl: setupPhotoDataUrl });
+        document.getElementById('removeCustomPhotoBtn').classList.toggle('hidden', !setupPhotoDataUrl);
+    }
+
+    function refreshSetupInterestButtons() {
+        document.querySelectorAll('.setup-int-btn').forEach(btn => {
+            const on = setupSelectedInterests.includes(btn.dataset.int);
+            btn.className = on
+                ? 'setup-int-btn px-3 py-1 rounded-full text-xs font-bold border border-coral-500 bg-coral-500 text-white shadow-sm transition-all'
+                : 'setup-int-btn px-3 py-1 rounded-full text-xs font-semibold border border-rose-200 bg-blush text-slate-600 hover:border-coral-400 transition-all';
+        });
+    }
+
+    function buildQuickSearchChips() {
+        const box = document.getElementById('quickSearchChips');
+        box.innerHTML = QUICK_CHIPS.map(c => `
+            <button type="button" data-q="${c.query}" onclick="toggleQuickChip('${c.query}')" class="quick-chip-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-blush border border-rose-200/80 text-ink hover:border-coral-400 hover:bg-rose-50 transition-all">
+                ${c.label}
+            </button>
+        `).join('');
+    }
+
+    function buildEmojiBars() {
+        document.getElementById('openEmojiBar').innerHTML = QUICK_EMOJIS.map(e => `<button type="button" onclick="insertEmoji('openChatInput','${e}')" class="emoji-grid-btn">${e}</button>`).join('');
+        document.getElementById('dmEmojiBar').innerHTML = QUICK_EMOJIS.map(e => `<button type="button" onclick="insertEmoji('dmChatInput','${e}')" class="emoji-grid-btn">${e}</button>`).join('');
+    }
+
+    window.insertEmoji = (inputId, em) => {
+        const el = document.getElementById(inputId);
+        el.value += em;
+        el.focus();
+    };
+    window.toggleOpenEmojiBar = () => document.getElementById('openEmojiBar').classList.toggle('hidden');
+    window.toggleDmEmojiBar = () => document.getElementById('dmEmojiBar').classList.toggle('hidden');
+
+    // ==================== EVENTS ====================
+    function bindEvents() {
+        const sInput = document.getElementById('discoverSearchInput');
+        const clearBtn = document.getElementById('clearSearchBtn');
+        sInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value.trim();
+            activeQuickChip = '';
+            clearBtn.classList.toggle('hidden', !searchQuery);
+            updateQuickChipStyles();
+            renderDiscover();
+        });
+
+        // Profile Form
+        document.getElementById('profileSetupForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('fieldName').value.trim();
+            const age = parseInt(document.getElementById('fieldAge').value, 10);
+            const gender = document.getElementById('fieldGender').value;
+            const city = document.getElementById('fieldCity').value;
+            const bio = document.getElementById('fieldBio').value.trim();
+            if (!name || isNaN(age) || age < 18) return;
+
+            const existingId = myProfile?.alapId || generateFreshAlapId();
+            myProfile = {
+                uid: myUid,
+                alapId: existingId,
+                name, age, gender, city,
+                bio: bio || 'আলাপে নতুন যুক্ত হয়েছি, নতুন বন্ধু খুঁজছি',
+                interests: setupSelectedInterests.length ? [...setupSelectedInterests] : ['কফি'],
+                avatarId: setupSelectedAvatarId,
+                photoDataUrl: setupPhotoDataUrl || '',
+                online: true,
+                isReal: true
+            };
+            localStorage.setItem('alap_profile_v7', JSON.stringify(myProfile));
+            usersMap[myUid] = { ...myProfile, cardHeight: 'h-56', lastSeenText: 'অনলাইন' };
+            updateMyProfileUI();
+            closeEditProfileModal();
+            showToast(`স্বাগতম ${name}! আপনার আইডি: ${existingId} ✨`, 'love');
+            await syncMyProfileToFirebase(true);
+            renderDiscover();
+        });
+
+        // Open Chat Typing
+        document.getElementById('openChatInput').addEventListener('input', () => {
+            const now = Date.now();
+            if (now - lastOpenTypingSent > 1800) {
+                lastOpenTypingSent = now;
+                broadcastOpenChatTyping(true);
+            }
+            clearTimeout(openTypingTimeout);
+            openTypingTimeout = setTimeout(() => broadcastOpenChatTyping(false), 2500);
+        });
+
+        // Open Chat Submit
+        document.getElementById('openChatForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!myProfile) { openEditProfileModal(false); return; }
+            const input = document.getElementById('openChatInput');
+            const text = input.value.trim();
+            if (!text) return;
+            input.value = '';
+            document.getElementById('openEmojiBar').classList.add('hidden');
+            clearTimeout(openTypingTimeout);
+            broadcastOpenChatTyping(false);
+
+            const msg = {
+                senderUid: myUid,
+                senderName: myProfile.name,
+                senderAlapId: myProfile.alapId,
+                avatarId: myProfile.avatarId,
+                photoDataUrl: myProfile.photoDataUrl || '',
+                text,
+                createdAt: Date.now()
+            };
+
+            if (db && isFirebaseLive) {
+                addDoc(collection(db, 'open_chat'), msg).catch(() => {
+                    openMessages.push({ id: 'loc_' + Date.now(), ...msg });
+                    renderOpenChat();
+                });
+            } else {
+                openMessages.push({ id: 'loc_' + Date.now(), ...msg });
+                renderOpenChat();
+            }
+
+            // Occasionally an online bot reacts naturally using Gemini
+            if (Math.random() < 0.45) {
+                triggerGeminiOpenChatReaction(text);
+            }
+        });
+
+        // Private DM Typing
+        document.getElementById('dmChatInput').addEventListener('input', () => {
+            const now = Date.now();
+            if (now - lastDmTypingSent > 1800) {
+                lastDmTypingSent = now;
+                broadcastDmTyping(true);
+            }
+            clearTimeout(dmTypingTimeout);
+            dmTypingTimeout = setTimeout(() => broadcastDmTyping(false), 2500);
+        });
+
+        // Private DM Submit
+        document.getElementById('dmChatForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const input = document.getElementById('dmChatInput');
+            const text = input.value.trim();
+            if (!text || !activePartnerId) return;
+            input.value = '';
+            document.getElementById('dmEmojiBar').classList.add('hidden');
+            clearTimeout(dmTypingTimeout);
+            broadcastDmTyping(false);
+            await sendPrivateMessage(activePartnerId, text);
+        });
+    }
+
+    // ==================== DISCOVER & SEARCH ====================
+    window.clearSearchInput = () => {
+        document.getElementById('discoverSearchInput').value = '';
+        searchQuery = '';
+        activeQuickChip = '';
+        document.getElementById('clearSearchBtn').classList.add('hidden');
+        updateQuickChipStyles();
+        renderDiscover();
+    };
+
+    window.setMainFilter = (val) => {
+        mainFilter = val;
+        document.querySelectorAll('.main-filter-pill').forEach(btn => {
+            btn.className = 'main-filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-rose-50 hover:text-coral-600 transition-all';
+        });
+        const activeBtn = document.getElementById(`mfilter-${val}`);
+        if (activeBtn) {
+            activeBtn.className = 'main-filter-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-alap-grad text-white shadow-sm transition-all';
+        }
+        renderDiscover();
+    };
+
+    window.toggleQuickChip = (q) => {
+        if (activeQuickChip === q) {
+            activeQuickChip = '';
+            searchQuery = '';
+            document.getElementById('discoverSearchInput').value = '';
+        } else {
+            activeQuickChip = q;
+            searchQuery = q;
+            document.getElementById('discoverSearchInput').value = q;
+        }
+        document.getElementById('clearSearchBtn').classList.toggle('hidden', !searchQuery);
+        updateQuickChipStyles();
+        renderDiscover();
+    };
+
+    function updateQuickChipStyles() {
+        document.querySelectorAll('.quick-chip-btn').forEach(btn => {
+            const isMatch = activeQuickChip && btn.dataset.q === activeQuickChip;
+            btn.className = isMatch
+                ? 'quick-chip-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-alap-grad text-white shadow-sm transition-all'
+                : 'quick-chip-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-blush border border-rose-200/80 text-ink hover:border-coral-400 hover:bg-rose-50 transition-all';
+        });
+    }
+
+    window.resetAllFilters = () => {
+        clearSearchInput();
+        setMainFilter('all');
+    };
+
+    window.triggerRandomMatch = () => {
+        const pool = Object.values(usersMap).filter(u => u.uid !== myUid && !blockedUids.includes(u.uid) && u.online);
+        if (!pool.length) return;
+        const dice = document.getElementById('diceIcon');
+        dice.classList.add('animate-dice');
+        setTimeout(() => {
+            dice.classList.remove('animate-dice');
+            const pick = pool[Math.floor(Math.random() * pool.length)];
+            openProfileDetail(pick.uid);
+            showToast(`🎲 র‍্যান্ডম ম্যাচ: ${pick.name} (${pick.alapId})!`, 'love');
+        }, 600);
+    };
+
+    function renderDiscover() {
+        const isSearching = searchQuery.length > 0;
+        const allList = Object.values(usersMap).filter(u => {
+            if (blockedUids.includes(u.uid)) return false;
+            if (!isSearching && u.uid === myUid) return false;
+            return true;
+        });
+
+        const onlineUsers = Object.values(usersMap).filter(u => u.uid !== myUid && !blockedUids.includes(u.uid) && u.online);
+        onlineUsers.sort((a, b) => (b.isReal ? 1 : 0) - (a.isReal ? 1 : 0));
+        document.getElementById('activeNowCount').textContent = `(${toBn(onlineUsers.length)} জন)`;
+        document.getElementById('openChatOnlinePill').textContent = `● ${toBn(onlineUsers.length)} জন অনলাইন`;
+        document.getElementById('activeNowStrip').innerHTML = onlineUsers.map(u => `
+            <button onclick="openProfileDetail('${u.uid}')" class="flex flex-col items-center gap-1 shrink-0 group w-16">
+                <div class="relative p-0.5 rounded-full bg-alap-grad group-hover:scale-105 transition-transform">
+                    <div class="w-14 h-14 rounded-full overflow-hidden border-2 border-white bg-white">
+                        ${renderProfileVisual(u)}
+                    </div>
+                    <span class="absolute bottom-0.5 right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-white"></span>
+                </div>
+                <span class="text-[11px] font-semibold text-ink truncate w-full text-center">${esc(u.name.split(' ')[0])}</span>
+            </button>
+        `).join('');
+
+        const normCode = normalizeCodeQuery(searchQuery);
+        const exactMatchUser = normCode
+            ? allList.find(u => (u.alapId || '').toUpperCase().replace(/[^A-Z0-9]/g, '') === normCode.replace(/[^A-Z0-9]/g, ''))
+            : null;
+
+        const banner = document.getElementById('exactIdMatchBanner');
+        let filtered = [];
+
+        if (exactMatchUser) {
+            filtered = [exactMatchUser];
+            banner.classList.remove('hidden');
+            document.getElementById('exactIdMatchText').textContent = `🎯 ইউনিক আইডি ম্যাচ: ${exactMatchUser.name} (${exactMatchUser.alapId})`;
+        } else {
+            banner.classList.add('hidden');
+            const qRaw = searchQuery.replace(/^#/, '').toLowerCase();
+            const qAlnum = qRaw.replace(/[^a-z0-9]/g, '');
+
+            filtered = allList.filter(u => {
+                if (mainFilter === 'online' && !u.online) return false;
+                if ((mainFilter === 'নারী' || mainFilter === 'পুরুষ') && u.gender !== mainFilter) return false;
+                if (qRaw) {
+                    const codeClean = (u.alapId || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+                    const hay = `${u.name} ${u.alapId || ''} ${u.city} ${u.bio} ${(u.interests || []).join(' ')}`.toLowerCase();
+                    if (!hay.includes(qRaw) && !(qAlnum && codeClean.includes(qAlnum))) return false;
+                }
+                return true;
+            });
+
+            filtered.sort((a, b) => {
+                if (a.isReal && !b.isReal) return -1;
+                if (!a.isReal && b.isReal) return 1;
+                return (b.online ? 1 : 0) - (a.online ? 1 : 0);
+            });
+        }
+
+        document.getElementById('discoverResultBadge').textContent = `${toBn(filtered.length)} জন`;
+        const grid = document.getElementById('discoverCardsGrid');
+        const empty = document.getElementById('discoverEmptyState');
+
+        if (!filtered.length) {
+            grid.innerHTML = '';
+            empty.classList.remove('hidden');
+            return;
+        }
+        empty.classList.add('hidden');
+
+        grid.innerHTML = filtered.map(u => {
+            const isLiked = likedUids.includes(u.uid);
+            const isExact = exactMatchUser && exactMatchUser.uid === u.uid;
+            const isMe = u.uid === myUid;
+            const hClass = u.cardHeight || 'h-52';
+            const chipsHtml = (u.interests || []).slice(0, 2).map(tag => `
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-50 text-coral-600 border border-rose-100">${highlightMatch(tag, searchQuery)}</span>
+            `).join('');
+
+            return `
+                <div class="masonry-item bg-white rounded-3xl border ${isExact ? 'border-coral-500 ring-2 ring-coral-200 shadow-lg' : (u.isReal ? 'border-emerald-200 ring-1 ring-emerald-100' : 'border-rose-100/90')} overflow-hidden shadow-sm hover:shadow-md transition-all animate-fade-in">
+                    <div class="relative w-full ${hClass} overflow-hidden cursor-pointer bg-rose-50" onclick="openProfileDetail('${u.uid}')">
+                        ${renderProfileVisual(u)}
+                        <div class="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/70 via-black/25 to-transparent"></div>
+
+                        <div class="absolute top-2.5 left-2.5 flex flex-wrap gap-1">
+                            ${isExact ? `<span class="px-2 py-0.5 rounded-full bg-alap-grad text-white text-[10px] font-bold shadow">🎯 ইউনিক আইডি ম্যাচ</span>` : ''}
+                            ${u.isReal ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500 text-white text-[10px] font-bold shadow">${isMe ? 'আপনি' : 'রিয়েল'}</span>` : ''}
+                        </div>
+
+                        <div class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full text-[10px] font-bold backdrop-blur-md ${u.online ? 'bg-emerald-500/90 text-white' : 'bg-black/55 text-slate-200'}">
+                            ${u.online ? '● অনলাইন' : esc(u.lastSeenText || 'অফলাইন')}
+                        </div>
+
+                        <div class="absolute bottom-2.5 left-3 right-3 text-white">
+                            <h3 class="text-sm md:text-base font-bold leading-tight truncate drop-shadow">
+                                ${highlightMatch(u.name, searchQuery)}, ${toBn(u.age)}${isMe ? ' (আপনি)' : ''}
+                            </h3>
+                            <p class="text-[11px] text-white/90 truncate mt-0.5">
+                                <i class="fa-solid fa-location-dot text-coral-300 mr-1"></i>${highlightMatch(u.city, searchQuery)} • ${esc(u.gender)}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="p-3 space-y-2">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="px-2 py-0.5 rounded-md bg-rose-50 border border-rose-100 text-[10px] font-extrabold text-coral-600 tracking-wide">
+                                ${highlightMatch(u.alapId || '', searchQuery)}
+                            </span>
+                            <button onclick="copyAlapId('${esc(u.alapId || '')}')" class="text-[10px] text-slate-400 hover:text-coral-600 font-semibold" title="কোড কপি">
+                                <i class="fa-regular fa-copy"></i>
+                            </button>
+                        </div>
+
+                        <p onclick="openProfileDetail('${u.uid}')" class="text-xs text-slate-600 line-clamp-2 cursor-pointer leading-snug">
+                            ${highlightMatch(u.bio, searchQuery)}
+                        </p>
+
+                        <div class="flex flex-wrap gap-1">${chipsHtml}</div>
+
+                        ${!isMe ? `
+                            <div class="grid grid-cols-2 gap-1.5 pt-1.5 border-t border-rose-50">
+                                <button onclick="toggleLike('${u.uid}', this)" class="py-1.5 px-2 rounded-full text-[11px] font-bold flex items-center justify-center gap-1 transition-all ${isLiked ? 'bg-alap-grad text-white shadow-sm' : 'bg-rose-50 text-coral-600 hover:bg-rose-100'}">
+                                    <span class="heart-ico">❤️</span>
+                                    <span>${isLiked ? 'লাইকড' : 'লাইক'}</span>
+                                </button>
+                                <button onclick="startPrivateChat('${u.uid}')" class="py-1.5 px-2 rounded-full bg-ink hover:bg-slate-800 text-white text-[11px] font-bold flex items-center justify-center gap-1 transition-all">
+                                    <span>💬</span>
+                                    <span>মেসেজ</span>
+                                </button>
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    // ==================== OPEN CHAT ====================
+    function renderOpenChat() {
+        const box = document.getElementById('openChatMessagesList');
+        const list = openMessages.filter(m => !blockedUids.includes(m.senderUid));
+        box.innerHTML = list.map(m => {
+            const isMe = m.senderUid === myUid;
+            if (isMe) {
+                return `
+                    <div class="flex flex-col items-end animate-fade-in">
+                        <div class="max-w-[82%] md:max-w-[65%] bg-alap-grad text-white px-4 py-2.5 bubble-me shadow-sm">
+                            <p class="text-sm leading-relaxed break-words">${esc(m.text)}</p>
+                        </div>
+                        <span class="text-[10px] text-slate-400 mt-1 mr-1">${formatTime(m.createdAt)}</span>
+                    </div>
+                `;
+            }
+            const u = usersMap[m.senderUid];
+            const name = u?.name || m.senderName || 'অতিথি';
+            const visualUser = u || { avatarId: m.avatarId || 'art_cafe_girl', photoDataUrl: m.photoDataUrl || '' };
+            return `
+                <div class="flex items-end gap-2.5 animate-fade-in">
+                    <button onclick="openProfileDetail('${m.senderUid}')" class="w-9 h-9 rounded-full overflow-hidden shrink-0 border border-rose-100 hover:scale-105 transition-transform">
+                        ${renderProfileVisual(visualUser)}
+                    </button>
+                    <div class="max-w-[80%] md:max-w-[65%]">
+                        <div class="flex items-center gap-1.5 mb-0.5 ml-1">
+                            <button onclick="openProfileDetail('${m.senderUid}')" class="text-xs font-bold text-ink hover:text-coral-600">${esc(name)}</button>
+                            <span class="text-[10px] text-slate-400">${formatTime(m.createdAt)}</span>
+                        </div>
+                        <div class="bg-white border border-rose-100 text-ink px-4 py-2.5 bubble-other shadow-sm">
+                            <p class="text-sm leading-relaxed break-words">${esc(m.text)}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+        scrollBottom('openChatMessagesList');
+    }
+
+    async function triggerGeminiOpenChatReaction(userText) {
+        const onlineBots = COMPANIONS.filter(c => c.online && !blockedUids.includes(c.uid));
+        if (!onlineBots.length) return;
+        const pick = onlineBots[Math.floor(Math.random() * onlineBots.length)];
+
+        await new Promise(r => setTimeout(r, 2000 + Math.random() * 2000));
+        botOpenTypingName = pick.name.split(' ')[0];
+        renderOpenChatTypingUI();
+
+        const replies = await callGeminiForBot(pick, [{ senderId: myUid, text: userText }]);
+        botOpenTypingName = null;
+        renderOpenChatTypingUI();
+
+        if (!replies || !replies.length) return;
+        openMessages.push({
+            id: 'op_ai_' + Date.now(),
+            senderUid: pick.uid,
+            senderName: pick.name,
+            avatarId: pick.avatarId,
+            text: replies[0],
+            createdAt: Date.now()
+        });
+        renderOpenChat();
+    }
+
+    // ==================== PRIVATE 1-ON-1 CHAT ====================
+    function updateDmHeader(partner) {
+        if (!partner) return;
+        document.getElementById('dmHeaderAvatar').innerHTML = renderProfileVisual(partner);
+        document.getElementById('dmHeaderName').textContent = `${partner.name}, ${toBn(partner.age)}`;
+        const st = document.getElementById('dmHeaderStatus');
+        st.textContent = `${partner.online ? '● অনলাইন' : (partner.lastSeenText || 'অফলাইন')} • ${partner.alapId || ''}`;
+        st.className = `text-[11px] font-semibold truncate ${partner.online ? 'text-emerald-600' : 'text-slate-400'}`;
+    }
+
+    window.startPrivateChat = (partnerId) => {
+        if (!partnerId || partnerId === myUid) return;
+        closeProfileDetail();
+        switchTab('chat');
+        openChatThread(partnerId);
+    };
+
+    window.openChatThread = (partnerId) => {
+        if (activePartnerId && activePartnerId !== partnerId) broadcastDmTyping(false);
+        activePartnerId = partnerId;
+        dmPartnerTyping = false;
+        unreadMap[partnerId] = 0;
+        updateUnreadBadges();
+
+        document.getElementById('chatInboxPanel').classList.add('hidden', 'md:flex');
+        document.getElementById('chatWindowPanel').classList.remove('hidden');
+        document.getElementById('chatWindowPanel').classList.add('flex');
+        document.getElementById('chatEmptyState').classList.add('hidden');
+        document.getElementById('chatActiveBox').classList.remove('hidden');
+
+        const partner = usersMap[partnerId];
+        updateDmHeader(partner);
+
+        if (activeChatUnsub) { activeChatUnsub(); activeChatUnsub = null; }
+        if (activeTypingUnsub) { activeTypingUnsub(); activeTypingUnsub = null; }
+
+        if (partner && partner.isReal && db && isFirebaseLive) {
+            const chatId = [myUid, partnerId].sort().join('_');
+
+            const qMsgs = query(collection(db, 'chats', chatId, 'messages'), orderBy('createdAt', 'asc'));
+            activeChatUnsub = onSnapshot(qMsgs, (snap) => {
+                const msgs = [];
+                snap.forEach(d => {
+                    const data = d.data();
+                    msgs.push({
+                        id: d.id,
+                        ...data,
+                        seen: true,
+                        createdAt: typeof data.createdAt === 'number' ? data.createdAt : (data.createdAt?.toMillis ? data.createdAt.toMillis() : Date.now())
+                    });
+                });
+                chatsMap[partnerId] = msgs;
+                if (activePartnerId === partnerId) renderActiveDmMessages();
+                renderChatThreads();
+            }, () => {});
+
+            activeTypingUnsub = onSnapshot(doc(db, 'typing', chatId), (snap) => {
+                if (activePartnerId !== partnerId) return;
+                const d = snap.data()?.[partnerId];
+                dmPartnerTyping = !!(d && d.isTyping && (Date.now() - (d.ts || 0)) < 6000);
+                renderActiveDmMessages();
+            }, () => {});
+        }
+
+        renderChatThreads();
+        renderActiveDmMessages();
+    };
+
+    window.closeMobileChatWindow = () => {
+        broadcastDmTyping(false);
+        document.getElementById('chatInboxPanel').classList.remove('hidden');
+        document.getElementById('chatWindowPanel').classList.add('hidden');
+        document.getElementById('chatWindowPanel').classList.remove('flex');
+    };
+
+    async function sendPrivateMessage(partnerId, text) {
+        if (blockedUids.includes(partnerId)) {
+            showToast('মেসেজ পাঠাতে আগে আনব্লক করুন', 'info');
+            return;
+        }
+        const partner = usersMap[partnerId];
+        const msgId = 'm_' + Date.now();
+        const msg = { id: msgId, senderId: myUid, text, createdAt: Date.now(), seen: false };
+
+        if (partner && partner.isReal && db && isFirebaseLive) {
+            const chatId = [myUid, partnerId].sort().join('_');
+            try {
+                await addDoc(collection(db, 'chats', chatId, 'messages'), {
+                    senderId: myUid, text, createdAt: Date.now()
+                });
+                await setDoc(doc(db, 'user_chats', myUid, 'threads', partnerId), {
+                    lastMessage: text, lastSenderId: myUid, otherName: partner.name, updatedAt: Date.now()
+                }, { merge: true });
+                await setDoc(doc(db, 'user_chats', partnerId, 'threads', myUid), {
+                    lastMessage: text, lastSenderId: myUid, otherName: myProfile?.name || 'ইউজার', updatedAt: Date.now()
+                }, { merge: true });
+            } catch (e) {
+                if (!chatsMap[partnerId]) chatsMap[partnerId] = [];
+                chatsMap[partnerId].push(msg);
+                saveLocalChats();
+                renderActiveDmMessages();
+            }
+        } else {
+            if (!chatsMap[partnerId]) chatsMap[partnerId] = [];
+            chatsMap[partnerId].push(msg);
+            saveLocalChats();
+            renderActiveDmMessages();
+            renderChatThreads();
+
+            // STRICT OFFLINE RULE: Offline bots NEVER type and NEVER reply!
+            if (partner && !partner.isReal && partner.online === true) {
+                // Debounce 1.5s so rapid consecutive messages are read together by Gemini
+                clearTimeout(botReplyDebounceTimers[partnerId]);
+                botReplyDebounceTimers[partnerId] = setTimeout(() => {
+                    deliverGeminiHumanReply(partner);
+                }, 1500);
+            }
+        }
+    }
+
+    async function deliverGeminiHumanReply(bot) {
+        const pid = bot.uid;
+        if (!bot.online || blockedUids.includes(pid)) return;
+
+        // 1. Realistic reading delay (1.2s - 2.8s)
+        await new Promise(r => setTimeout(r, 1200 + Math.random() * 1600));
+        if (!bot.online || blockedUids.includes(pid)) return;
+
+        // Mark recent user messages as seen (double tick)
+        const arr = chatsMap[pid] || [];
+        arr.forEach(m => { if (m.senderId === myUid) m.seen = true; });
+        saveLocalChats();
+        if (activeTab === 'chat' && activePartnerId === pid) renderActiveDmMessages();
+
+        // 2. Show animated 3-dot typing indicator while calling Gemini
+        if (activeTab === 'chat' && activePartnerId === pid) {
+            dmPartnerTyping = true;
+            renderActiveDmMessages();
+        }
+
+        const startTs = Date.now();
+        const replies = await callGeminiForBot(bot, arr);
+
+        if (!replies || !replies.length) {
+            if (activePartnerId === pid) {
+                dmPartnerTyping = false;
+                renderActiveDmMessages();
+            }
+            if (!apiUnavailableToastShown) {
+                apiUnavailableToastShown = true;
+                showToast('এখন রিপ্লাই লোড হচ্ছে না, একটু পর চেষ্টা করুন।', 'info');
+            }
+            return;
+        }
+
+        // 3. Deliver 1 or 2 natural bubbles with human typing duration
+        for (let i = 0; i < replies.length; i++) {
+            const replyText = replies[i];
+            if (i === 0) {
+                const elapsed = Date.now() - startTs;
+                const desiredTypingMs = Math.min(4500, Math.max(1800, replyText.length * 48));
+                if (elapsed < desiredTypingMs) {
+                    await new Promise(r => setTimeout(r, desiredTypingMs - elapsed));
+                }
+            } else {
+                if (activeTab === 'chat' && activePartnerId === pid) {
+                    dmPartnerTyping = true;
+                    renderActiveDmMessages();
+                }
+                await new Promise(r => setTimeout(r, 1200 + Math.random() * 1300));
+            }
+
+            if (activePartnerId === pid) dmPartnerTyping = false;
+            if (blockedUids.includes(pid)) return;
+
+            if (!chatsMap[pid]) chatsMap[pid] = [];
+            chatsMap[pid].push({
+                id: 'ai_' + Date.now() + '_' + i,
+                senderId: pid,
+                text: replyText,
+                createdAt: Date.now()
+            });
+            saveLocalChats();
+
+            if (activeTab !== 'chat' || activePartnerId !== pid) {
+                unreadMap[pid] = (unreadMap[pid] || 0) + 1;
+                updateUnreadBadges();
+                if (i === 0) {
+                    showToast(`${bot.name}: ${replyText.slice(0, 42)}`, 'info', () => startPrivateChat(pid));
+                }
+            } else {
+                renderActiveDmMessages();
+            }
+            renderChatThreads();
+        }
+    }
+
+    function renderActiveDmMessages() {
+        if (!activePartnerId) return;
+        const list = chatsMap[activePartnerId] || [];
+        const box = document.getElementById('dmMessagesList');
+        const iceBox = document.getElementById('dmIcebreakers');
+        const partner = usersMap[activePartnerId];
+
+        if (!list.length && !dmPartnerTyping) {
+            box.innerHTML = `
+                <div class="text-center py-10">
+                    <div class="w-16 h-16 rounded-2xl overflow-hidden mx-auto mb-2.5 border-2 border-white shadow-sm">${renderProfileVisual(partner)}</div>
+                    <p class="text-sm font-bold text-ink">${esc(partner?.name || '')}-এর সাথে আলাপ শুরু করুন!</p>
+                    <p class="text-[11px] font-bold text-coral-500 mt-0.5">${esc(partner?.alapId || '')}</p>
+                    <p class="text-xs text-slate-400 mt-1">${partner?.online ? 'নিচের যেকোনো মেসেজে ট্যাপ করে শুরু করতে পারেন' : 'এখন অফলাইনে আছে, মেসেজ দিয়ে রাখতে পারেন'}</p>
+                </div>
+            `;
+            iceBox.classList.remove('hidden');
+            iceBox.innerHTML = ICEBREAKERS.map(t => `
+                <button type="button" onclick="sendQuickIcebreaker('${esc(t)}')" class="px-3 py-1.5 rounded-full bg-white border border-rose-200 text-xs font-semibold text-coral-600 hover:bg-rose-50 shadow-sm transition-all">
+                    ${esc(t)}
+                </button>
+            `).join('');
+            return;
+        }
+
+        iceBox.classList.add('hidden');
+        let html = list.map(m => {
+            const isMe = m.senderId === myUid;
+            if (isMe) {
+                const tickHtml = m.seen
+                    ? `<i class="fa-solid fa-check-double text-coral-400 text-[9px]"></i>`
+                    : `<i class="fa-solid fa-check text-slate-400 text-[9px]"></i>`;
+                return `
+                    <div class="flex flex-col items-end animate-fade-in">
+                        <div class="max-w-[82%] md:max-w-[68%] bg-alap-grad text-white px-4 py-2.5 bubble-me shadow-sm">
+                            <p class="text-sm leading-relaxed break-words">${esc(m.text)}</p>
+                        </div>
+                        <span class="text-[10px] text-slate-400 mt-1 mr-1 flex items-center gap-1">
+                            ${formatTime(m.createdAt)} ${tickHtml}
+                        </span>
+                    </div>
+                `;
+            }
+            return `
+                <div class="flex items-end gap-2 animate-fade-in">
+                    <div class="w-7 h-7 rounded-full overflow-hidden shrink-0 border border-rose-100 mb-4">${renderProfileVisual(partner)}</div>
+                    <div class="flex flex-col items-start max-w-[80%] md:max-w-[66%]">
+                        <div class="bg-white border border-rose-100 text-ink px-4 py-2.5 bubble-other shadow-sm">
+                            <p class="text-sm leading-relaxed break-words">${esc(m.text)}</p>
+                        </div>
+                        <span class="text-[10px] text-slate-400 mt-1 ml-1">${formatTime(m.createdAt)}</span>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        // Subtle offline notice for offline profiles
+        const lastMsg = list[list.length - 1];
+        if (partner && !partner.online && lastMsg && lastMsg.senderId === myUid) {
+            html += `
+                <div class="text-center py-1 animate-fade-in">
+                    <span class="inline-block px-3 py-1 rounded-full bg-slate-200/70 text-slate-500 text-[11px] font-medium">
+                        এখন অফলাইনে আছে, অনলাইনে এলে মেসেজ দেখবে
+                    </span>
+                </div>
+            `;
+        }
+
+        // Universal 3-Dot Bouncing Typing Bubble
+        if (dmPartnerTyping) {
+            html += `
+                <div class="flex items-end gap-2 animate-fade-in">
+                    <div class="w-7 h-7 rounded-full overflow-hidden shrink-0 border border-rose-100">${renderProfileVisual(partner)}</div>
+                    <div class="bg-white border border-rose-100 px-4 py-3 bubble-other shadow-sm flex items-center gap-1.5">
+                        <span class="typing-dot"></span>
+                        <span class="typing-dot"></span>
+                        <span class="typing-dot"></span>
+                    </div>
+                </div>
+            `;
+        }
+
+        box.innerHTML = html;
+        scrollBottom('dmMessagesList');
+    }
+
+    window.sendQuickIcebreaker = (text) => {
+        if (activePartnerId) sendPrivateMessage(activePartnerId, text);
+    };
+
+    function renderChatThreads() {
+        const box = document.getElementById('chatThreadsList');
+        const ids = Object.keys(chatsMap).filter(id => !blockedUids.includes(id));
+        if (activePartnerId && !ids.includes(activePartnerId) && !blockedUids.includes(activePartnerId)) {
+            ids.unshift(activePartnerId);
+        }
+
+        if (!ids.length) {
+            box.innerHTML = `
+                <div class="p-8 text-center text-slate-400">
+                    <i class="fa-regular fa-comments text-3xl mb-2 text-rose-200"></i>
+                    <p class="text-sm font-bold text-slate-600">কোনো চ্যাট নেই</p>
+                    <p class="text-xs mt-1">'খুঁজুন' থেকে পছন্দের কাউকে মেসেজ দিন।</p>
+                </div>
+            `;
+            return;
+        }
+
+        ids.sort((a, b) => {
+            const la = chatsMap[a]?.slice(-1)[0]?.createdAt || Date.now();
+            const lb = chatsMap[b]?.slice(-1)[0]?.createdAt || Date.now();
+            return lb - la;
+        });
+
+        box.innerHTML = ids.map(pid => {
+            const p = usersMap[pid];
+            if (!p) return '';
+            const last = chatsMap[pid]?.slice(-1)[0];
+            const unread = unreadMap[pid] || 0;
+            const active = activePartnerId === pid;
+            return `
+                <button onclick="openChatThread('${pid}')" class="w-full p-3.5 flex items-center gap-3 text-left transition-colors ${active ? 'bg-rose-50/90' : 'hover:bg-blush'}">
+                    <div class="relative shrink-0">
+                        <div class="w-12 h-12 rounded-full overflow-hidden border border-rose-100">${renderProfileVisual(p)}</div>
+                        <span class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full ${p.online ? 'bg-emerald-500' : 'bg-slate-300'} border-2 border-white"></span>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center justify-between gap-2">
+                            <h4 class="text-sm font-bold text-ink truncate">${esc(p.name)}</h4>
+                            <span class="text-[10px] text-slate-400 shrink-0">${last ? formatTime(last.createdAt) : ''}</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 mt-0.5">
+                            <p class="text-xs ${unread > 0 ? 'font-bold text-ink' : 'text-slate-500'} truncate">
+                                ${last ? (last.senderId === myUid ? 'আপনি: ' : '') + esc(last.text) : 'কথোপকথন শুরু করুন...'}
+                            </p>
+                            ${unread > 0 ? `<span class="min-w-[18px] h-[18px] px-1 rounded-full bg-coral-500 text-white text-[10px] font-bold flex items-center justify-center shrink-0">${toBn(unread)}</span>` : ''}
+                        </div>
+                    </div>
+                </button>
+            `;
+        }).join('');
+    }
+
+    function updateUnreadBadges() {
+        const total = Object.values(unreadMap).reduce((a, b) => a + b, 0);
+        ['desktopUnreadBadge', 'mobileUnreadBadge'].forEach(id => {
+            const el = document.getElementById(id);
+            if (total > 0) { el.textContent = toBn(total); el.classList.remove('hidden'); }
+            else el.classList.add('hidden');
+        });
+    }
+
+    // ==================== LIKES, BLOCKING, PROFILE & MODALS ====================
+    window.toggleLike = (uid, btn = null) => {
+        const u = usersMap[uid];
+        if (!u) return;
+        if (likedUids.includes(uid)) {
+            likedUids = likedUids.filter(x => x !== uid);
+        } else {
+            likedUids.push(uid);
+            if (btn) {
+                const ico = btn.querySelector('.heart-ico');
+                if (ico) { ico.classList.remove('animate-heart-pop'); void ico.offsetWidth; ico.classList.add('animate-heart-pop'); }
+            }
+            showToast(`${u.name}-কে লাইক দিয়েছেন ❤️`, 'love');
+        }
+        localStorage.setItem('alap_likes_v7', JSON.stringify(likedUids));
+        renderDiscover();
+        renderProfileTab();
+    };
+
+    window.blockUser = (uid) => {
+        if (!uid || blockedUids.includes(uid)) return;
+        blockedUids.push(uid);
+        localStorage.setItem('alap_blocked_v7', JSON.stringify(blockedUids));
+        if (activePartnerId === uid) {
+            activePartnerId = null;
+            document.getElementById('chatActiveBox').classList.add('hidden');
+            document.getElementById('chatEmptyState').classList.remove('hidden');
+            closeMobileChatWindow();
+        }
+        closeProfileDetail();
+        renderDiscover();
+        renderOpenChat();
+        renderChatThreads();
+        renderProfileTab();
+        showToast('ইউজারকে ব্লক করা হয়েছে', 'info');
+    };
+    window.blockActivePartner = () => { if (activePartnerId) blockUser(activePartnerId); };
+
+    window.unblockUser = (uid) => {
+        blockedUids = blockedUids.filter(x => x !== uid);
+        localStorage.setItem('alap_blocked_v7', JSON.stringify(blockedUids));
+        renderDiscover();
+        renderOpenChat();
+        renderChatThreads();
+        renderProfileTab();
+        showToast('ইউজারকে আনব্লক করা হয়েছে', 'success');
+    };
+
+    function updateMyProfileUI() {
+        if (!myProfile) return;
+        document.getElementById('headerUserAvatar').innerHTML = renderProfileVisual(myProfile);
+        renderProfileTab();
+    }
+
+    function renderProfileTab() {
+        if (myProfile) {
+            document.getElementById('myProfileAvatar').innerHTML = renderProfileVisual(myProfile);
+            document.getElementById('myProfileName').textContent = `${myProfile.name}, ${toBn(myProfile.age)}`;
+            document.getElementById('myProfileMeta').textContent = `${myProfile.gender} • ${myProfile.city}`;
+            document.getElementById('myProfileAlapId').textContent = myProfile.alapId || 'ALAP-2026';
+            document.getElementById('myProfileBio').textContent = myProfile.bio;
+            document.getElementById('myProfileInterests').innerHTML = (myProfile.interests || []).map(t =>
+                `<span class="px-2.5 py-0.5 rounded-full bg-rose-50 text-coral-600 text-xs font-semibold border border-rose-100">${esc(t)}</span>`
+            ).join('');
+        }
+
+        const likedBox = document.getElementById('likedProfilesList');
+        if (!likedUids.length) {
+            likedBox.innerHTML = `<p class="text-xs text-slate-400 col-span-full">আপনি এখনো কাউকে লাইক দেননি।</p>`;
+        } else {
+            likedBox.innerHTML = likedUids.map(uid => {
+                const u = usersMap[uid];
+                if (!u) return '';
+                return `
+                    <div class="flex items-center justify-between p-2.5 rounded-2xl bg-blush border border-rose-100/80">
+                        <div class="flex items-center gap-2.5 min-w-0 cursor-pointer" onclick="openProfileDetail('${uid}')">
+                            <div class="w-10 h-10 rounded-full overflow-hidden shrink-0">${renderProfileVisual(u)}</div>
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold text-ink truncate">${esc(u.name)}, ${toBn(u.age)}</p>
+                                <p class="text-[10px] font-bold text-coral-500 truncate">${esc(u.alapId || '')} • ${esc(u.city)}</p>
+                            </div>
+                        </div>
+                        <button onclick="startPrivateChat('${uid}')" class="px-3 py-1.5 rounded-full bg-alap-grad text-white text-xs font-bold shrink-0">মেসেজ</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        const blockedBox = document.getElementById('blockedProfilesList');
+        if (!blockedUids.length) {
+            blockedBox.innerHTML = `<p class="text-xs text-slate-400">কোনো ইউজার ব্লক করা নেই।</p>`;
+        } else {
+            blockedBox.innerHTML = blockedUids.map(uid => {
+                const u = usersMap[uid];
+                return `
+                    <div class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-blush border border-rose-100">
+                        <span class="text-xs font-bold text-ink">${esc(u?.name || 'ইউজার')} (${esc(u?.alapId || '')})</span>
+                        <button onclick="unblockUser('${uid}')" class="text-xs font-bold text-coral-600 hover:underline">আনব্লক করুন</button>
+                    </div>
+                `;
+            }).join('');
+        }
+    }
+
+    window.openEditProfileModal = (isEdit = false) => {
+        const modal = document.getElementById('profileSetupModal');
+        const closeBtn = document.getElementById('closeSetupModalBtn');
+        const heading = document.getElementById('profileModalHeading');
+        const saveBtn = document.getElementById('saveProfileSubmitBtn');
+
+        if (isEdit && myProfile) {
+            closeBtn.classList.remove('hidden');
+            heading.textContent = 'প্রোফাইল এডিট করুন';
+            saveBtn.textContent = 'পরিবর্তন সেভ করুন';
+            document.getElementById('fieldName').value = myProfile.name;
+            document.getElementById('fieldAge').value = myProfile.age;
+            document.getElementById('fieldGender').value = myProfile.gender;
+            document.getElementById('fieldCity').value = myProfile.city;
+            document.getElementById('fieldBio').value = myProfile.bio;
+            setupSelectedAvatarId = myProfile.avatarId || 'art_cafe_girl';
+            setupPhotoDataUrl = myProfile.photoDataUrl || '';
+            setupSelectedInterests = [...(myProfile.interests || [])];
+            updateSetupPreview();
+            renderAvatarPickerGrid();
+            refreshSetupInterestButtons();
+        } else {
+            closeBtn.classList.add('hidden');
+            heading.textContent = 'আলাপে স্বাগতম! 🌸';
+            saveBtn.textContent = 'প্রোফাইল সেভ করুন ও প্রবেশ করুন';
+        }
+        modal.classList.remove('hidden');
+    };
+    window.closeEditProfileModal = () => document.getElementById('profileSetupModal').classList.add('hidden');
+
+    window.openProfileDetail = (uid) => {
+        const u = usersMap[uid];
+        if (!u) return;
+        document.getElementById('detailVisualBanner').innerHTML = renderProfileVisual(u);
+        document.getElementById('detailName').textContent = `${u.name}, ${toBn(u.age)}`;
+        document.getElementById('detailRealBadge').classList.toggle('hidden', !u.isReal);
+        document.getElementById('detailAlapId').textContent = `ID: ${u.alapId || 'ALAP-0000'}`;
+        document.getElementById('detailCopyIdBtn').onclick = () => copyAlapId(u.alapId);
+        document.getElementById('detailMeta').textContent = `${u.city} • ${u.gender}`;
+        const st = document.getElementById('detailStatus');
+        st.textContent = u.online ? '● এখনই অনলাইনে আছেন' : (u.lastSeenText || 'অফলাইন');
+        st.className = `text-xs font-bold mt-0.5 ${u.online ? 'text-emerald-600' : 'text-slate-400'}`;
+        document.getElementById('detailBio').textContent = u.bio;
+        document.getElementById('detailInterests').innerHTML = (u.interests || []).map(t =>
+            `<span class="px-2.5 py-0.5 rounded-full bg-rose-50 text-coral-600 text-xs font-semibold border border-rose-100">${esc(t)}</span>`
+        ).join('');
+
+        const isMe = uid === myUid;
+        document.getElementById('detailActionRow').classList.toggle('hidden', isMe);
+        document.getElementById('detailBlockBtn').classList.toggle('hidden', isMe);
+
+        if (!isMe) {
+            document.getElementById('detailLikeLabel').textContent = likedUids.includes(uid) ? 'লাইকড' : 'লাইক';
+            document.getElementById('detailLikeBtn').onclick = () => {
+                toggleLike(uid);
+                document.getElementById('detailLikeLabel').textContent = likedUids.includes(uid) ? 'লাইকড' : 'লাইক';
+            };
+            document.getElementById('detailMsgBtn').onclick = () => startPrivateChat(uid);
+            document.getElementById('detailBlockBtn').onclick = () => blockUser(uid);
+        }
+        document.getElementById('profileDetailModal').classList.remove('hidden');
+    };
+    window.closeProfileDetail = () => document.getElementById('profileDetailModal').classList.add('hidden');
+
+    // ==================== TAB SWITCHING ====================
+    window.switchTab = (tab) => {
+        if (activeTab === 'chat' && tab !== 'chat') broadcastDmTyping(false);
+        if (activeTab === 'openchat' && tab !== 'openchat') broadcastOpenChatTyping(false);
+
+        activeTab = tab;
+        document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
+        document.getElementById(`tab-${tab}`).classList.remove('hidden');
+
+        document.querySelectorAll('.nav-btn-desktop').forEach(b => {
+            b.className = 'nav-btn-desktop px-4 py-1.5 rounded-full text-sm font-semibold transition-all text-slate-600 hover:text-coral-600 flex items-center gap-2 relative';
+        });
+        const dBtn = document.getElementById(`nav-desktop-${tab}`);
+        if (dBtn) dBtn.className = 'nav-btn-desktop px-4 py-1.5 rounded-full text-sm font-semibold transition-all bg-alap-grad text-white shadow-sm flex items-center gap-2 relative';
+
+        document.querySelectorAll('.nav-btn-mobile').forEach(b => {
+            b.classList.remove('text-coral-500');
+            b.classList.add('text-slate-400');
+        });
+        const mBtn = document.getElementById(`nav-mobile-${tab}`);
+        if (mBtn) { mBtn.classList.remove('text-slate-400'); mBtn.classList.add('text-coral-500'); }
+
+        if (tab === 'openchat') scrollBottom('openChatMessagesList');
+        if (tab === 'profile') renderProfileTab();
+        if (tab === 'chat' && activePartnerId) {
+            unreadMap[activePartnerId] = 0;
+            updateUnreadBadges();
+            renderChatThreads();
+            scrollBottom('dmMessagesList');
+        }
+    };
+
+    window.addEventListener('DOMContentLoaded', initApp);
+</script>
+</body>
+</html>
