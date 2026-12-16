@@ -652,14 +652,14 @@
                 <div class="grid grid-cols-2 gap-2.5">
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">লিঙ্গ *</label>
-                        <select id="fieldGender" class="w-full bg-blush border border-rose-200/80 focus:border-coral-400 focus:bg-white rounded-xl px-3 py-2 text-sm outline-none">
+                        <select id="fieldGender" class="w-full bg-blush border border-rose-200/80 focus:border-coral-400 focus:bg-white rounded-xl px-3.5 py-2 text-sm outline-none">
                             <option value="পুরুষ">পুরুষ</option>
                             <option value="নারী">নারী</option>
                         </select>
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">শহর *</label>
-                        <select id="fieldCity" class="w-full bg-blush border border-rose-200/80 focus:border-coral-400 focus:bg-white rounded-xl px-3 py-2 text-sm outline-none">
+                        <select id="fieldCity" class="w-full bg-blush border border-rose-200/80 focus:border-coral-400 focus:bg-white rounded-xl px-3.5 py-2 text-sm outline-none">
                             <option value="ঢাকা">ঢাকা</option>
                             <option value="চট্টগ্রাম">চট্টগ্রাম</option>
                             <option value="সিলেট">সিলেট</option>
@@ -750,9 +750,9 @@
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">ফ্রি মডেল বেছে নিন</label>
                     <select id="ownerGeminiModelSelect" class="w-full bg-blush border border-rose-200 focus:border-coral-400 focus:bg-white rounded-xl px-3.5 py-2.5 text-sm outline-none">
-                        <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (দ্রুত ও ফ্রি)</option>
-                        <option value="gemini-3.8-flash">gemini-3.8-flash (স্মার্ট ও ফ্রি)</option>
-                        <option value="gemini-4-hydrogen">gemini-4-hydrogen (লেটেস্ট ফ্রি)</option>
+                        <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (দ্রুত ও ফ্রি)</option>
+                        <option value="gemini-2.5-flash">gemini-2.5-flash (স্মার্ট ও ফ্রি)</option>
+                        <option value="gemini-2.0-flash">gemini-2.0-flash (স্টেবল ফ্রি)</option>
                     </select>
                 </div>
 
@@ -1219,8 +1219,8 @@
     let lastDmTypingSent = 0;
     let openTypingTimeout = null;
     let lastOpenTypingSent = 0;
-    let botReplyDebounceTimers = {}; // partnerId -> timeoutId
-    let apiUnavailableToastShown = false;
+    let botReplyDebounceTimers = {};
+    let lastErrorToastTime = 0;
 
     let activeTab = 'discover';
     let activePartnerId = null;
@@ -1277,7 +1277,14 @@
         el.innerHTML = `<span class="leading-snug">${esc(msg)}</span>`;
         if (onClick) el.onclick = () => { onClick(); el.remove(); };
         box.appendChild(el);
-        setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 3600);
+        setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 4000);
+    }
+    function showErrorToastOnce(msg) {
+        const now = Date.now();
+        if (now - lastErrorToastTime > 5000) {
+            lastErrorToastTime = now;
+            showToast(msg, 'info');
+        }
     }
     function saveLocalChats() {
         try { localStorage.setItem('alap_chats_v7', JSON.stringify(chatsMap)); } catch (e) {}
@@ -1303,8 +1310,8 @@
         return null;
     }
 
-    // ==================== REAL GEMINI AI ENGINE (DUAL-MODE + EXPONENTIAL BACKOFF) ====================
-    async function fetchWithBackoff(url, options, maxRetries = 3) {
+    // ==================== REAL GEMINI AI ENGINE (SERVER-FIRST + EXPONENTIAL BACKOFF) ====================
+    async function fetchWithBackoff(url, options, maxRetries = 2) {
         let delay = 1000;
         for (let attempt = 0; attempt <= maxRetries; attempt++) {
             try {
@@ -1346,55 +1353,28 @@
 
     async function callGeminiForBot(bot, historyMessages) {
         const systemPrompt = buildBotSystemPrompt(bot, myProfile);
-        const cleanHistory = historyMessages.slice(-12).map(m => ({
-            role: m.senderId === myUid ? 'user' : 'model',
-            parts: [{ text: String(m.text || '').slice(0, 350) }]
-        }));
-
-        // Ensure contents starts with user role and isn't empty
-        while (cleanHistory.length && cleanHistory[0].role !== 'user') {
-            cleanHistory.shift();
+        const cleanHistory = [];
+        for (const m of historyMessages.slice(-12)) {
+            const role = m.senderId === myUid ? 'user' : 'model';
+            const text = String(m.text || '').trim().slice(0, 350);
+            if (!text) continue;
+            if (cleanHistory.length === 0 && role !== 'user') continue;
+            const last = cleanHistory[cleanHistory.length - 1];
+            if (last && last.role === role) {
+                last.parts[0].text += '\n' + text;
+            } else {
+                cleanHistory.push({ role, parts: [{ text }] });
+            }
         }
         if (!cleanHistory.length) return null;
 
-        const payload = {
-            systemInstruction: { parts: [{ text: systemPrompt }] },
-            contents: cleanHistory,
-            generationConfig: {
-                temperature: 0.9,
-                maxOutputTokens: 160
-            }
-        };
+        const isExternalHost =
+            window.location.protocol.startsWith('http') &&
+            !window.location.hostname.includes('googleusercontent') &&
+            !window.location.hostname.includes('webcontainer');
 
-        const localKey = (localStorage.getItem('alap_gemini_key') || '').trim();
-        const selectedModel = localStorage.getItem('alap_gemini_model') || 'gemini-3.5-flash-lite';
-        const isNetlifyOrExternal = window.location.hostname.includes('netlify.app') || (window.location.protocol.startsWith('http') && !window.location.hostname.includes('googleusercontent') && !window.location.hostname.includes('webcontainer'));
-
-        // Mode 1: Owner-supplied Free AI Studio Key in localStorage
-        if (localKey) {
-            const modelsToTry = [selectedModel, 'gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3-flash-preview'].filter((v, i, a) => a.indexOf(v) === i);
-            for (const model of modelsToTry) {
-                try {
-                    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
-                    const res = await fetchWithBackoff(url, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'x-goog-api-key': localKey
-                        },
-                        body: JSON.stringify(payload)
-                    }, 2);
-                    if (res.status === 404 || res.status === 429) continue;
-                    const data = await res.json();
-                    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-                    if (text) return parseAiBubbles(text);
-                } catch (e) {}
-            }
-            return null;
-        }
-
-        // Mode 2: External host (e.g., Netlify) without local key -> try /api/chat first
-        if (isNetlifyOrExternal) {
+        // ১. লাইভ সাইটে (Netlify) থাকলে সবসময় আগে সার্ভারের /api/chat ব্যবহার করবে
+        if (isExternalHost) {
             try {
                 const res = await fetch('/api/chat', {
                     method: 'POST',
@@ -1405,27 +1385,84 @@
                         history: historyMessages.slice(-12).map(m => ({ sender: m.senderId === myUid ? 'me' : 'bot', text: m.text }))
                     })
                 });
-                if (res.ok) {
-                    const data = await res.json();
-                    if (Array.isArray(data.replies) && data.replies.length) return data.replies;
+                const data = await res.json().catch(() => ({}));
+                if (res.ok && Array.isArray(data.replies) && data.replies.length) {
+                    return data.replies;
+                }
+                if (data?.error) {
+                    showErrorToastOnce(`সার্ভার এরর: ${String(data.error).slice(0, 90)}`);
                 }
             } catch (e) {}
         }
 
-        // Mode 3: Gemini Canvas Runtime (automatically injects apiKey)
-        try {
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-            const res = await fetchWithBackoff(url, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-            }, 2);
-            if (res.ok) {
-                const data = await res.json();
-                const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-                if (text) return parseAiBubbles(text);
+        // ২. যদি ওনার প্যানেলে লোকাল API Key সেভ করা থাকে
+        const localKey = (localStorage.getItem('alap_gemini_key') || '').trim();
+        const selectedModel = localStorage.getItem('alap_gemini_model') || 'gemini-2.5-flash-lite';
+
+        if (localKey) {
+            const modelsToTry = [selectedModel, 'gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.0-flash']
+                .filter((v, i, a) => a.indexOf(v) === i);
+            for (const model of modelsToTry) {
+                try {
+                    const generationConfig = {
+                        temperature: 0.9,
+                        maxOutputTokens: 300
+                    };
+                    if (model.startsWith('gemini-2.5')) {
+                        generationConfig.thinkingConfig = { thinkingBudget: 0 };
+                    }
+                    const res = await fetchWithBackoff(
+                        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+                        {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'x-goog-api-key': localKey
+                            },
+                            body: JSON.stringify({
+                                systemInstruction: { parts: [{ text: systemPrompt }] },
+                                contents: cleanHistory,
+                                generationConfig
+                            })
+                        },
+                        2
+                    );
+                    if (!res.ok) continue;
+                    const data = await res.json();
+                    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (text) return parseAiBubbles(text);
+                } catch (e) {}
             }
-        } catch (e) {}
+            return null;
+        }
+
+        // ৩. প্রিভিউ মোডের জন্য ফলব্যাক
+        if (apiKey) {
+            try {
+                const res = await fetchWithBackoff(
+                    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
+                    {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            systemInstruction: { parts: [{ text: systemPrompt }] },
+                            contents: cleanHistory,
+                            generationConfig: {
+                                temperature: 0.9,
+                                maxOutputTokens: 300,
+                                thinkingConfig: { thinkingBudget: 0 }
+                            }
+                        })
+                    },
+                    2
+                );
+                if (res.ok) {
+                    const data = await res.json();
+                    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (text) return parseAiBubbles(text);
+                }
+            } catch (e) {}
+        }
 
         return null;
     }
@@ -1459,7 +1496,11 @@
 
     function openOwnerAiModal() {
         document.getElementById('ownerGeminiKeyInput').value = localStorage.getItem('alap_gemini_key') || '';
-        document.getElementById('ownerGeminiModelSelect').value = localStorage.getItem('alap_gemini_model') || 'gemini-3.5-flash-lite';
+        const savedModel = localStorage.getItem('alap_gemini_model') || 'gemini-2.5-flash-lite';
+        const sel = document.getElementById('ownerGeminiModelSelect');
+        sel.value = ['gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.0-flash'].includes(savedModel)
+            ? savedModel
+            : 'gemini-2.5-flash-lite';
         document.getElementById('ownerTestResult').classList.add('hidden');
         document.getElementById('ownerAiModal').classList.remove('hidden');
     }
@@ -1474,7 +1515,7 @@
         if (key) localStorage.setItem('alap_gemini_key', key);
         else localStorage.removeItem('alap_gemini_key');
         localStorage.setItem('alap_gemini_model', model);
-        apiUnavailableToastShown = false;
+        lastErrorToastTime = 0;
         showToast('AI সেটিংস সেভ হয়েছে! ✅', 'success');
         closeOwnerAiModal();
     };
@@ -1504,6 +1545,10 @@
         resBox.classList.add('hidden');
 
         try {
+            const generationConfig = { maxOutputTokens: 50 };
+            if (model.startsWith('gemini-2.5')) {
+                generationConfig.thinkingConfig = { thinkingBudget: 0 };
+            }
             const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
                 method: 'POST',
                 headers: {
@@ -1512,7 +1557,7 @@
                 },
                 body: JSON.stringify({
                     contents: [{ role: 'user', parts: [{ text: 'হাই, সংক্ষেপে বলো কানেকশন ঠিক আছে।' }] }],
-                    generationConfig: { maxOutputTokens: 30 }
+                    generationConfig
                 })
             });
             const data = await res.json();
@@ -1603,7 +1648,6 @@
         const heights = ['h-52', 'h-60', 'h-48', 'h-56'];
         const cardHeight = heights[Math.abs(docId.charCodeAt(docId.length - 1) || 0) % heights.length];
 
-        // Normalize legacy gender labels
         let gender = data.gender || 'পুরুষ';
         if (gender === 'ছেলে') gender = 'পুরুষ';
         if (gender === 'মেয়ে') gender = 'নারী';
@@ -1642,8 +1686,8 @@
             }
         }, () => {});
 
-        // 2. Real-time Open Chat
-        const qOpen = query(collection(db, 'open_chat'), orderBy('createdAt', 'asc'), limit(80));
+        // 2. Real-time Open Chat (Latest 80 messages sorted chronologically)
+        const qOpen = query(collection(db, 'open_chat'), orderBy('createdAt', 'desc'), limit(80));
         onSnapshot(qOpen, (snap) => {
             const map = new Map();
             INITIAL_OPEN_MESSAGES.forEach(m => map.set(m.id, m));
@@ -1810,7 +1854,6 @@
         });
         refreshSetupInterestButtons();
 
-        // Gallery Photo Upload compressed to <80KB JPEG
         document.getElementById('customPhotoInput').addEventListener('change', (e) => {
             const file = e.target.files?.[0];
             if (!file) return;
@@ -2001,7 +2044,6 @@
                 renderOpenChat();
             }
 
-            // Occasionally an online bot reacts naturally using Gemini
             if (Math.random() < 0.45) {
                 triggerGeminiOpenChatReaction(text);
             }
@@ -2409,11 +2451,10 @@
 
             // STRICT OFFLINE RULE: Offline bots NEVER type and NEVER reply!
             if (partner && !partner.isReal && partner.online === true) {
-                // Debounce 1.5s so rapid consecutive messages are read together by Gemini
                 clearTimeout(botReplyDebounceTimers[partnerId]);
                 botReplyDebounceTimers[partnerId] = setTimeout(() => {
                     deliverGeminiHumanReply(partner);
-                }, 1500);
+                }, 1400);
             }
         }
     }
@@ -2422,8 +2463,8 @@
         const pid = bot.uid;
         if (!bot.online || blockedUids.includes(pid)) return;
 
-        // 1. Realistic reading delay (1.2s - 2.8s)
-        await new Promise(r => setTimeout(r, 1200 + Math.random() * 1600));
+        // 1. Realistic reading delay (1.0s - 2.2s)
+        await new Promise(r => setTimeout(r, 1000 + Math.random() * 1200));
         if (!bot.online || blockedUids.includes(pid)) return;
 
         // Mark recent user messages as seen (double tick)
@@ -2446,10 +2487,7 @@
                 dmPartnerTyping = false;
                 renderActiveDmMessages();
             }
-            if (!apiUnavailableToastShown) {
-                apiUnavailableToastShown = true;
-                showToast('এখন রিপ্লাই লোড হচ্ছে না, একটু পর চেষ্টা করুন।', 'info');
-            }
+            showErrorToastOnce('এখন রিপ্লাই লোড হচ্ছে না, একটু পর চেষ্টা করুন।');
             return;
         }
 
@@ -2458,7 +2496,7 @@
             const replyText = replies[i];
             if (i === 0) {
                 const elapsed = Date.now() - startTs;
-                const desiredTypingMs = Math.min(4500, Math.max(1800, replyText.length * 48));
+                const desiredTypingMs = Math.min(4000, Math.max(1500, replyText.length * 45));
                 if (elapsed < desiredTypingMs) {
                     await new Promise(r => setTimeout(r, desiredTypingMs - elapsed));
                 }
@@ -2467,7 +2505,7 @@
                     dmPartnerTyping = true;
                     renderActiveDmMessages();
                 }
-                await new Promise(r => setTimeout(r, 1200 + Math.random() * 1300));
+                await new Promise(r => setTimeout(r, 1100 + Math.random() * 1100));
             }
 
             if (activePartnerId === pid) dmPartnerTyping = false;
