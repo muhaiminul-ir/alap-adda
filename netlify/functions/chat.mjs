@@ -16,7 +16,7 @@ export default async (req) => {
         );
       }
       const testRes = await fetch(
-        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
         {
           method: "POST",
           headers: {
@@ -27,7 +27,6 @@ export default async (req) => {
             contents: [{ role: "user", parts: [{ text: "হ্যালো, এক শব্দে উত্তর দাও।" }] }],
             generationConfig: {
               maxOutputTokens: 50,
-              thinkingConfig: { thinkingBudget: 0 },
             },
           }),
         }
@@ -35,7 +34,7 @@ export default async (req) => {
       const testData = await testRes.json().catch(() => ({}));
       const reply = testData?.candidates?.[0]?.content?.parts?.[0]?.text || "";
       if (testRes.ok && reply) {
-        return Response.json({ ok: true, model: "gemini-2.5-flash", reply: reply.trim() });
+        return Response.json({ ok: true, model: "gemini-3.5-flash-lite", reply: reply.trim() });
       }
       return Response.json(
         {
@@ -101,8 +100,9 @@ export default async (req) => {
 - চাইলে ২টি আলাদা ছোট মেসেজ পাঠাতে পারো, মাঝখানে "||" দিয়ে (যেমন: আরে না রে 😅 || এমনি একটু ব্যস্ত ছিলাম)। সবসময় ২টা দিতে হবে না।`;
 
     const models = [
-      "gemini-2.5-flash",
+      "gemini-3.5-flash-lite",
       "gemini-2.5-flash-lite",
+      "gemini-2.5-flash",
       "gemini-2.0-flash",
     ];
 
@@ -110,14 +110,6 @@ export default async (req) => {
     let lastError = "No model responded";
 
     for (const model of models) {
-      const generationConfig = {
-        temperature: 0.9,
-        maxOutputTokens: 350,
-      };
-      if (model.startsWith("gemini-2.5")) {
-        generationConfig.thinkingConfig = { thinkingBudget: 0 };
-      }
-
       const apiRes = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
         {
@@ -129,7 +121,10 @@ export default async (req) => {
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: systemPrompt }] },
             contents: cleanHistory,
-            generationConfig,
+            generationConfig: {
+              temperature: 0.9,
+              maxOutputTokens: 350,
+            },
           }),
         }
       );
